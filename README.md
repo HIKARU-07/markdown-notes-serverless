@@ -32,15 +32,7 @@ Main features:
 
 ## 4. AWS Architecture
 
-| AWS Service | Purpose |
-|---|---|
-| API Gateway | API management |
-| Lambda | Serverless backend |
-| DynamoDB | Metadata and search index |
-| S3 | Object storage |
-| CloudWatch | Monitoring |
-
-Region: us-east-1
+Xem chi tiết tại [docs/architecture.md](docs/architecture.md).
 
 ## 5. Repository Structure
 
@@ -94,8 +86,19 @@ markdown-notes-serverless/
 - [Week 1 Worklog](worklog/week1.md)
 - [Week 1 Evidence](evidence/week1/README.md)
 
-## 9. AI Assistance
+## 9. Lộ trình phát triển thành đề tài lớn
 
-AI tools may be used for learning, reference, code generation and debugging.
+**Đề tài lớn:** Personal/Team Knowledge Management System
 
-All generated code and configurations must be reviewed and understood by the team.
+- **Phase 2:** Semantic search bằng embeddings (pgvector).
+- **Phase 3:** Real-time collaboration và access control.
+- **Hướng nghiên cứu:** So sánh chất lượng keyword search vs semantic search cho tiếng Việt.
+
+Ràng buộc khi phát triển tiếp: giữ nguyên giới hạn AWS Learner Lab (region, LabRole, giới hạn instance/budget) và tái sử dụng IaC/source code của Phase 1.
+
+## 10. AI Assistance
+
+AI tools (ChatGPT, Claude, Amazon Q Developer...) được dùng để tham khảo, sinh code và debug.
+Mọi tài nguyên phải được triển khai và chạy thật trên AWS Learner Lab.
+Phần nào có AI hỗ trợ sẽ được ghi rõ trong worklog từng tuần.
+Nhóm phải giải trình được mọi cấu hình/đoạn code khi bảo vệ.
