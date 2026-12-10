@@ -17,8 +17,14 @@ Hệ thống được xây dựng theo mô hình Serverless trên AWS.
 | Amazon S3 | Lưu Markdown và attachments |
 | Amazon CloudWatch | Theo dõi log và lỗi |
 | IAM LabRole | Cấp quyền cho Lambda |
+## 3. Foundation Setup (Week 1)
 
-## 3. Architecture Diagram
+- **VPC:** Sử dụng VPC mặc định của Learner Lab; không tạo VPC riêng vì Lambda không cần truy cập tài nguyên trong VPC (không dùng RDS/private subnet).
+- **IAM:** Sử dụng LabRole có sẵn, không tạo IAM User/Role mới.
+- **S3:** Tạo bucket `[tên-bucket]`, bật Block Public Access, region us-east-1.
+- **DynamoDB:** Tạo 2 bảng (xem docs/data-model.md).
+- **Resource Tags:** Project=MarkdownNotes, Owner=25110197 áp dụng cho S3, DynamoDB.
+## 4. Architecture Diagram
 
 ```text
              USER
@@ -42,7 +48,7 @@ Hệ thống được xây dựng theo mô hình Serverless trên AWS.
           (MONITORING)
 ```
 
-## 4. Create Note Flow
+## 5. Create Note Flow
 
 1. Người dùng nhập tiêu đề và nội dung Markdown.
 2. Frontend gửi POST request đến API Gateway.
@@ -52,7 +58,7 @@ Hệ thống được xây dựng theo mô hình Serverless trên AWS.
 6. Lambda xây dựng Inverted Index.
 7. Chỉ mục được lưu vào DynamoDB.
 
-## 5. Search Flow
+## 6. Search Flow
 
 1. Người dùng nhập từ khóa tìm kiếm.
 2. Frontend gửi GET request đến API Gateway.
@@ -62,7 +68,7 @@ Hệ thống được xây dựng theo mô hình Serverless trên AWS.
 6. Kết quả được sắp xếp theo mức độ liên quan.
 7. API trả kết quả về frontend.
 
-## 6. AWS Region
+## 7. AWS Region
 
 Region dự kiến:
 
@@ -70,7 +76,7 @@ Region dự kiến:
 
 Tất cả tài nguyên dự án sẽ được triển khai thống nhất trong Region này.
 
-## 7. Security
+## 8. Security
 
 - Sử dụng IAM LabRole theo quy định Learner Lab.
 - Không sử dụng IAM User hoặc tự tạo IAM Role.
@@ -78,14 +84,14 @@ Tất cả tài nguyên dự án sẽ được triển khai thống nhất trong
 - Không công khai AWS credentials.
 - Chỉ cấp quyền cần thiết cho Lambda.
 
-## 8. Monitoring
+## 9. Monitoring
 
 Amazon CloudWatch được sử dụng để:
 - Theo dõi Lambda logs.
 - Kiểm tra lỗi khi xử lý API.
 - Hỗ trợ debug và kiểm thử.
 
-## 9. Future Development
+## 10. Future Development
 
 - Phase 2: Semantic Search với Embeddings và pgvector.
 - Phase 3: Real-time Collaboration và Access Control.
