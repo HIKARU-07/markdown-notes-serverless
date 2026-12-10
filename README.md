@@ -32,15 +32,7 @@ Main features:
 
 ## 4. AWS Architecture
 
-| AWS Service | Purpose |
-|---|---|
-| API Gateway | API management |
-| Lambda | Serverless backend |
-| DynamoDB | Metadata and search index |
-| S3 | Object storage |
-| CloudWatch | Monitoring |
-
-Region: us-east-1
+Xem chi tiết tại [docs/architecture.md](docs/architecture.md).
 
 ## 5. Repository Structure
 
