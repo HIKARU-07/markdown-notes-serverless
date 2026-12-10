@@ -1,15 +1,16 @@
-
 # Backend
 
 ## 1. Overview
 
-The backend provides business logic for Markdown Notes Application.
+Backend là phần xử lý các chức năng chính của ứng dụng Markdown Notes Application. Nhóm em sẽ xây dựng Backend để thực hiện các chức năng quản lý ghi chú và tìm kiếm nội dung.
 
-The backend is designed to run using AWS Lambda.
+Nhóm em dự kiến sử dụng AWS Lambda để xử lý các yêu cầu gửi từ người dùng thông qua API Gateway.
 
 ## 2. Planned Technology
 
-- Runtime: Python 3.12 (proposed)
+Trong quá trình thực hiện Backend, nhóm em dự kiến sử dụng các công nghệ và dịch vụ sau:
+
+- Python 3.12 (dự kiến)
 - AWS Lambda
 - Amazon API Gateway
 - Amazon S3
@@ -17,6 +18,8 @@ The backend is designed to run using AWS Lambda.
 - CloudWatch
 
 ## 3. Project Structure
+
+Nhóm em tham khảo dự kiến sắp xếp các thư mục Backend như sau:
 
 ```text
 backend/
@@ -37,34 +40,37 @@ backend/
 └── README.md
 ```
 
+Các thư mục sẽ được sử dụng để phân chia những chức năng khác nhau, giúp nhóm em dễ quản lý và chỉnh sửa code trong quá trình thực hiện.
+
 ## 4. Main Functions
 
 ### Notes Management
 
-- Create Note
-- Get Notes
-- Get Note Detail
-- Update Note
-- Delete Note
+Backend sẽ hỗ trợ các chức năng quản lý ghi chú cơ bản:
+
+- Create Note: Tạo ghi chú mới.
+- Get Notes: Lấy danh sách ghi chú.
+- Get Note Detail: Xem nội dung chi tiết của ghi chú.
+- Update Note: Chỉnh sửa ghi chú.
+- Delete Note: Xóa ghi chú.
 
 ### Search
 
-- Normalize text.
-- Tokenize note content.
-- Build Inverted Index.
-- Calculate TF-IDF.
-- Rank search results.
+Đối với chức năng tìm kiếm, nhóm em dự kiến thực hiện các bước:
+
+- Chuyển nội dung văn bản về chữ thường.
+- Tách nội dung thành các từ (Tokenization).
+- Tạo Inverted Index để lưu thông tin các từ xuất hiện trong ghi chú.
+- Sử dụng TF-IDF để tính điểm cho kết quả tìm kiếm.
+- Sắp xếp kết quả theo mức độ phù hợp với từ khóa tìm kiếm.
 
 ## 5. Data Storage
 
-Amazon S3:
-- Markdown content.
-- File attachments.
+Trong dự án, nhóm em dự kiến sử dụng hai dịch vụ để lưu trữ dữ liệu:
 
-Amazon DynamoDB:
-- Note metadata.
-- Inverted Index.
+**Amazon S3:**
+- Lưu nội dung ghi chú dưới dạng Markdown.
+- Lưu các tệp đính kèm của ghi chú.
 
-## 6. Development Status
-
-Backend implementation is planned for Week 2.
+**Amazon DynamoDB:**
+- Lưu thông tin cơ bản của các ghi chú

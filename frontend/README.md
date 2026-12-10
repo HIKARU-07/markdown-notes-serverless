@@ -1,28 +1,35 @@
-
 # Frontend
 
 ## 1. Overview
 
-The frontend provides a web interface for users to manage Markdown notes.
+Frontend là phần giao diện mà người dùng sẽ trực tiếp sử dụng khi truy cập ứng dụng Markdown Notes Application.
+
+Nhóm em dự kiến xây dựng một giao diện web đơn giản để người dùng có thể quản lý ghi chú và tìm kiếm nội dung.
 
 ## 2. Planned Technology
 
-- HTML5
-- CSS3
-- JavaScript
-- Fetch API
+Nhóm em dự kiến sử dụng các công nghệ sau:
+
+- HTML5: Xây dựng cấu trúc giao diện.
+- CSS3: Trang trí và định dạng giao diện.
+- JavaScript: Xử lý các thao tác trên trang web.
+- Fetch API: Gửi yêu cầu và nhận dữ liệu từ Backend.
 
 ## 3. Main Features
 
-- Create notes.
-- View notes.
-- Edit notes.
-- Delete notes.
-- Upload attachments.
-- Search notes.
-- Display ranked search results.
+Giao diện sẽ hỗ trợ các chức năng chính:
+
+- Create Notes: Tạo ghi chú mới.
+- View Notes: Xem danh sách và nội dung ghi chú.
+- Edit Notes: Chỉnh sửa ghi chú.
+- Delete Notes: Xóa ghi chú.
+- Upload Attachments: Tải tệp đính kèm lên ghi chú.
+- Search Notes: Tìm kiếm ghi chú theo từ khóa.
+- Display Search Results: Hiển thị kết quả tìm kiếm theo mức độ phù hợp.
 
 ## 4. Planned Structure
+
+Nhóm em dự kiến sắp xếp các file Frontend như sau:
 
 ```text
 frontend/
@@ -37,11 +44,18 @@ frontend/
 └── README.md
 ```
 
+Trong đó:
+- `index.html`: Chứa cấu trúc chính của trang web.
+- `style.css`: Định dạng giao diện.
+- `app.js`: Xử lý các chức năng và thao tác của người dùng.
+
 ## 5. API Integration
 
-The frontend communicates with the backend through Amazon API Gateway.
+Frontend sẽ kết nối với Backend thông qua Amazon API Gateway.
 
-Example:
+Khi người dùng thực hiện các thao tác như xem danh sách ghi chú hoặc tìm kiếm, JavaScript sẽ sử dụng Fetch API để gửi yêu cầu đến Backend và nhận dữ liệu trả về để hiển thị trên giao diện.
+
+Ví dụ lấy danh sách ghi chú:
 
 ```javascript
 fetch(`${API_BASE_URL}/notes`)
@@ -51,8 +65,8 @@ fetch(`${API_BASE_URL}/notes`)
   });
 ```
 
-API_BASE_URL will be configured after API Gateway deployment.
+`API_BASE_URL` là địa chỉ API Gateway và sẽ được cấu hình sau khi nhóm em triển khai API.
 
 ## 6. Development Status
 
-Frontend implementation is planned for Week 2.
+Hiện tại, nhóm
