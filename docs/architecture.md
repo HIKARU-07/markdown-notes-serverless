@@ -15,134 +15,93 @@ Theo yêu cầu của đề bài, ứng dụng cần có các chức năng chín
 
 ## 2. AWS Services
 
-Theo yêu cầu của đề tài, nhóm em sử dụng các dịch vụ AWS sau:
+| Dịch vụ | Vai trò trong dự án | Trạng thái (cuối tuần 1) |
+|---|---|---|
+| Amazon S3 | Lưu nội dung Markdown và file đính kèm. | Đã tạo |
+| Amazon DynamoDB | Lưu thông tin ghi chú và Inverted Index. | Đã tạo 2 bảng |
+| AWS Lambda | Xử lý chức năng của ứng dụng và xây dựng Inverted Index. | Dự kiến làm ở tuần 2 |
+| Amazon API Gateway | Tiếp nhận các yêu cầu từ giao diện web. | Dự kiến làm ở tuần 2 |
+| Amazon CloudWatch | Xem log và kiểm tra lỗi. | Dự kiến dùng từ tuần 2-3 |
 
-| Dịch vụ | Vai trò trong dự án |
-|---|---|
-| Amazon API Gateway | Tiếp nhận các yêu cầu từ giao diện web. |
-| AWS Lambda | Xử lý các chức năng của ứng dụng và xây dựng Inverted Index. |
-| Amazon DynamoDB | Lưu thông tin ghi chú và Inverted Index. |
-| Amazon S3 | Lưu nội dung Markdown và file đính kèm. |
-
-Ngoài các dịch vụ chính trên, nhóm em sử dụng CloudWatch để xem log và kiểm tra lỗi trong quá trình thực hiện dự án. Nhóm cũng sử dụng IAM LabRole được cung cấp trong AWS Learner Lab để cấp quyền truy cập các dịch vụ cần thiết.
+Nhóm sử dụng IAM LabRole được cung cấp trong AWS Learner Lab để cấp quyền truy cập các dịch vụ.
 
 ## 3. Foundation Setup (Week 1)
 
-Trong tuần 1, nhóm em thực hiện các công việc chuẩn bị theo yêu cầu của đề bài trước khi bắt đầu xây dựng ứng dụng.
+Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền tảng sau.
 
-Các công việc chính gồm:
+| Hạng mục | Kết quả thực hiện | Minh chứng |
+|---|---|---|
+| Learner Lab | Đã khởi động lab, ngân sách sử dụng 0/50 USD. | [01](../evidence/week1/01-learner-lab.png) |
+| Region | Toàn bộ tài nguyên đặt tại `us-east-1` (N. Virginia). | [02](../evidence/week1/02-region.png) |
+| IAM | Dùng `LabRole` có sẵn, không tạo IAM user/role mới. | [03](../evidence/week1/03-iam-labrole.png) |
+| S3 | Đã tạo bucket `markdown-notes-serverless-25110197`, bật Block Public Access (4/4), mã hóa mặc định SSE-S3. | [04](../evidence/week1/04-s3-bucket.png), [09](../evidence/week1/09-cli-identity-s3-security.png) |
+| DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [05](../evidence/week1/05-dynamodb-notes.png), [06](../evidence/week1/06-dynamodb-index.png), [10](../evidence/week1/10-gsi-noteidindex.png) |
+| Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [07a](../evidence/week1/07a-tags-s3.png), [07b](../evidence/week1/07b-tags-dynamodb-notes.png), [07c](../evidence/week1/07c-tags-dynamodb-index.png) |
 
-- **VPC:** Kiểm tra và sử dụng cấu hình VPC có sẵn trong AWS Learner Lab theo nhu cầu triển khai.
-- **IAM:** Sử dụng LabRole hoặc LabInstanceProfile được cung cấp. Không tự tạo IAM User hoặc IAM Role mới.
-- **S3:** Chuẩn bị Bucket để lưu nội dung Markdown và file đính kèm.
-- **DynamoDB:** Chuẩn bị thiết kế dữ liệu để lưu thông tin ghi chú và dữ liệu tìm kiếm.
-- **Resource Tags:** Gắn tag `Project` và `Owner` cho các tài nguyên AWS có hỗ trợ.
-- **AWS Region:** Chỉ triển khai tài nguyên tại các Region được phép là `us-east-1` hoặc `us-west-2`.
-
-Đối với phần thiết kế dữ liệu, nhóm em dự kiến sử dụng hai bảng DynamoDB là `NotesMetadata` và `InvertedIndex`. Chi tiết được trình bày trong file `docs/data-model.md`.
+**Về VPC:** kiến trúc của nhóm là serverless nên không cần tạo VPC riêng và không đặt Lambda trong VPC. Lambda chỉ gọi S3 và DynamoDB qua endpoint công khai của AWS; nếu đặt Lambda trong VPC thì phải thêm NAT Gateway hoặc VPC endpoint, làm tăng chi phí và độ phức tạp mà không cần thiết cho đề tài này.
 
 ## 4. Architecture Diagram
 
-Dựa trên các dịch vụ và chức năng mà đề bài yêu cầu, nhóm em thiết kế sơ đồ kiến trúc tổng quan như sau:
+Sơ đồ nền tảng đã triển khai trong tuần 1:
+
+![Kiến trúc nền tảng tuần 1](../evidence/week1/08-architecture.png)
+
+*Hình 1. Các tài nguyên AWS đã tạo trong tuần 1 (file nguồn: `docs/architecture-week1.drawio`).*
+
+**Giải thích:**
+- Sinh viên đăng nhập Learner Lab và sử dụng IAM LabRole để thao tác với các dịch vụ.
+- Bucket S3 `markdown-notes-serverless-25110197` dùng để lưu file `.md` và file đính kèm.
+- `MarkdownNotes` lưu thông tin ghi chú; `MarkdownInvertedIndex` lưu dữ liệu phục vụ tìm kiếm.
+
+### Kiến trúc dự kiến cho các tuần sau
 
 ```text
-                  USER
-                    |
-                    v
-                WEB CLIENT
-                    |
-                    v
-             AMAZON API GATEWAY
-                    |
-                    v
-                AWS LAMBDA
-               /          \
-              v            v
-          AMAZON S3     DYNAMODB
-                           |
-                    +------+------+
-                    |             |
-                    v             v
-              NotesMetadata  InvertedIndex
+Trình duyệt -> API Gateway -> Lambda notes-api  -> S3 (ghi/đọc .md)
+                                                 -> DynamoDB MarkdownNotes
+                           -> Lambda search-api -> DynamoDB MarkdownInvertedIndex
 
-             AWS LAMBDA
-                  |
-                  v
-              CLOUDWATCH
+S3 (sự kiện khi lưu file .md) -> Lambda indexer -> DynamoDB MarkdownInvertedIndex
 ```
 
-**Giải thích sơ đồ:**
+Phần này là thiết kế, sẽ được triển khai ở tuần 2-3 và có thể điều chỉnh.
 
-- Người dùng sử dụng giao diện web để thao tác với ghi chú.
-- API Gateway nhận yêu cầu từ giao diện và chuyển đến Lambda.
-- Lambda xử lý yêu cầu, sau đó sử dụng S3 và DynamoDB để lưu hoặc lấy dữ liệu.
-- `NotesMetadata` lưu thông tin của ghi chú, còn `InvertedIndex` lưu dữ liệu phục vụ tìm kiếm.
-- CloudWatch được sử dụng để theo dõi log và kiểm tra lỗi.
-
-Trong sơ đồ, hai bảng `NotesMetadata` và `InvertedIndex` là phần thiết kế dữ liệu của nhóm em, cùng được lưu trong DynamoDB.
-
-## 5. Create Note Flow
-
-Theo yêu cầu của đề bài, hệ thống cần có chức năng tạo và lưu ghi chú. Nhóm em dự kiến xử lý chức năng này theo các bước:
+## 5. Create Note Flow (dự kiến)
 
 1. Người dùng nhập tiêu đề và nội dung ghi chú trên giao diện web.
-2. Giao diện gửi yêu cầu đến API Gateway.
-3. API Gateway chuyển yêu cầu đến Lambda.
-4. Lambda xử lý dữ liệu và lưu nội dung Markdown vào S3.
-5. Thông tin ghi chú được lưu vào DynamoDB.
-6. Lambda xử lý nội dung ghi chú để xây dựng hoặc cập nhật Inverted Index.
-7. Dữ liệu chỉ mục được lưu vào DynamoDB để phục vụ tìm kiếm.
+2. Giao diện gửi yêu cầu đến API Gateway, API Gateway chuyển đến Lambda `notes-api`.
+3. `notes-api` lưu nội dung Markdown vào S3 (`notes/<noteId>.md`) và lưu thông tin ghi chú vào `MarkdownNotes`.
+4. S3 phát sự kiện khi file `.md` được lưu (chỉ với prefix `notes/` và suffix `.md`).
+5. Lambda `indexer` đọc file, tách từ, tính tần suất và ghi vào `MarkdownInvertedIndex`.
 
-Các bước trên là cách nhóm em dự kiến thực hiện chức năng tạo ghi chú và cập nhật chỉ mục.
+Chỉ mục được cập nhật bất đồng bộ nên kết quả tìm kiếm có thể xuất hiện chậm hơn một chút sau khi lưu.
 
-## 6. Search Flow
+## 6. Search Flow (dự kiến)
 
-Đề bài yêu cầu xây dựng chức năng tìm kiếm toàn văn bằng Inverted Index và TF-IDF, không sử dụng OpenSearch.
-
-Nhóm em dự kiến thực hiện chức năng tìm kiếm như sau:
-
-1. Người dùng nhập từ khóa cần tìm.
-2. Giao diện gửi yêu cầu đến API Gateway.
-3. API Gateway chuyển yêu cầu đến Lambda.
-4. Lambda tìm kiếm các ghi chú liên quan trong bảng `InvertedIndex`.
-5. Lambda tính điểm TF-IDF cho các ghi chú tìm được.
-6. Các kết quả được sắp xếp theo điểm từ cao xuống thấp.
-7. Danh sách kết quả được trả về giao diện web.
-
-Đây là cách nhóm em dự kiến triển khai yêu cầu tìm kiếm của đề bài.
+1. Người dùng nhập từ khóa, giao diện gửi yêu cầu đến API Gateway rồi đến Lambda `search-api`.
+2. Lambda tách từ khóa, truy vấn `MarkdownInvertedIndex` theo từng `token`.
+3. Lambda tính điểm TF-IDF cho các ghi chú tìm được (cách lấy `N` và `df` xem `docs/data-model.md`).
+4. Kết quả được sắp xếp theo điểm giảm dần và trả về giao diện web.
 
 ## 7. AWS Region
 
-Theo quy định của AWS Learner Lab, nhóm em chỉ sử dụng các Region được cho phép:
-
-- `us-east-1`
-- `us-west-2`
-
-Nhóm em dự kiến chọn một Region để triển khai thống nhất các tài nguyên của dự án, tránh việc phải quản lý tài nguyên ở nhiều khu vực khác nhau.
+Nhóm chỉ sử dụng `us-east-1` cho toàn bộ tài nguyên để tránh phải quản lý ở nhiều khu vực.
 
 ## 8. Security
 
-Trong quá trình thực hiện dự án, nhóm em cần tuân thủ các quy định về quyền truy cập của AWS Learner Lab:
+- Sử dụng LabRole, không tạo IAM user/role mới.
+- Không đưa Access Key / Secret Key lên GitHub.
+- Đã bật Block Public Access cho bucket dữ liệu (xem minh chứng 09).
+- Bucket dữ liệu mã hóa mặc định SSE-S3; bảng DynamoDB mã hóa bằng AWS-owned key.
 
-- Sử dụng LabRole hoặc LabInstanceProfile được cung cấp.
-- Không tự tạo IAM User hoặc IAM Role mới.
-- Không đưa AWS Access Key hoặc Secret Key lên GitHub.
-- Bật Block Public Access cho S3 Bucket để tránh truy cập công khai không cần thiết.
-- Chỉ sử dụng các quyền cần thiết để các dịch vụ hoạt động.
+## 9. Frontend Hosting
 
-## 9. Monitoring
+Nhóm chưa quyết định cách đặt giao diện web. Nếu dùng S3 static website thì phải dùng một bucket riêng, vì bucket dữ liệu cần giữ Block Public Access. Quyết định sẽ được chốt ở tuần 2.
 
-Nhóm em sử dụng Amazon CloudWatch để theo dõi hoạt động của các thành phần trong dự án.
+## 10. Monitoring
 
-Trong quá trình kiểm thử, nhóm em sẽ:
-- Kiểm tra log của Lambda.
-- Theo dõi lỗi khi xử lý các yêu cầu từ API Gateway.
-- Kiểm tra quá trình lưu và tìm kiếm ghi chú.
-- Dựa vào log để tìm nguyên nhân khi xảy ra lỗi.
+Từ tuần 2-3, nhóm dùng CloudWatch Logs để kiểm tra log Lambda và tìm nguyên nhân lỗi khi xử lý yêu cầu.
 
-## 10. Future Development
+## 11. Future Development
 
-Sau khi hoàn thành phiên bản đầu tiên, dự án có thể tiếp tục phát triển theo các giai đoạn tiếp theo:
-
-- **Phase 2:** Phát triển Semantic Search bằng Embeddings và pgvector để tìm kiếm dựa trên ý nghĩa của nội dung.
-- **Phase 3:** Phát triển chức năng Real-time Collaboration và Access Control để hỗ trợ nhiều người cùng làm việc với ghi chú và quản lý quyền truy cập.
+- **Phase 2:** Semantic Search bằng Embeddings và pgvector.
+- **Phase 3:** Real-time Collaboration và Access Control.
