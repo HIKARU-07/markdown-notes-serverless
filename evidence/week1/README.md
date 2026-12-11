@@ -41,34 +41,28 @@ Mỗi ảnh cần thể hiện: Account ID, Region, ngày giờ, tên tài nguy�
 ### 01. Learner Lab
 ![01 Learner Lab](../image/01-learner-lab.png)
 
-### 02. Region
-![02 Region](../image/02-region.png)
-
-### 03. IAM LabRole
+### 02. IAM LabRole
 ![03 IAM LabRole](../image/03-iam-labrole.png)
 
-### 04. S3 bucket
+### 03. S3 bucket
 ![04 S3 bucket](../image/04-s3-bucket.png)
 
-### 05. DynamoDB - MarkdownNotes
+### 04. DynamoDB - MarkdownNotes
 ![05 DynamoDB Notes](../image/05-dynamodb-notes.png)
 
-### 06. DynamoDB - MarkdownInvertedIndex
+### 05. DynamoDB - MarkdownInvertedIndex
 ![06 DynamoDB Index](../image/06-dynamodb-index.png)
 
-### 07. Resource tags
+### 06. Resource tags
 ![07a Tag S3](../image/07a-tags-s3.png)
 ![07b Tag Notes](../image/07b-tags-dynamodb-notes.png)
 ![07c Tag Index](../image/07c-tags-dynamodb-index.png)
 
-### 08. Architecture diagram
+### 07. Architecture diagram
 ![08 Architecture](../image/08-architecture.png)
 
-### 09. CLI verification
+### 08. CLI verification
 ![09 CLI](../image/09-cli-identity-s3-security.png)
 
-### 10. GSI NoteIdIndex
+### 9. GSI NoteIdIndex
 ![10 GSI](../image/10-gsi-noteidindex.png)
-
-### 11. Git commits
-![11 Git commits](../image/11-git-commits.png)
