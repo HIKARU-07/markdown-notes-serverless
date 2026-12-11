@@ -2,16 +2,12 @@
 
 ## 1. Introduction
 
-Tài liệu này mô tả các API chính của hệ thống Markdown Notes Application.
+Tài liệu mô tả các API chính của Markdown Notes Application: tạo, xem, cập nhật, xóa, tìm kiếm ghi chú và tải tệp đính kèm. Đây là thiết kế dự kiến, sẽ triển khai từ tuần 2.
 
-Hệ thống cung cấp các chức năng tạo, xem, cập nhật, xóa và tìm kiếm ghi chú Markdown.
-
-Các dịch vụ AWS được sử dụng:
-
-- **Amazon API Gateway:** Tiếp nhận HTTP Request từ phía người dùng.
-- **AWS Lambda:** Xử lý các yêu cầu từ API.
-- **Amazon DynamoDB:** Lưu thông tin ghi chú và chỉ mục tìm kiếm (Inverted Index).
-- **Amazon S3:** Lưu nội dung Markdown và các tệp đính kèm.
+- **Amazon API Gateway:** tiếp nhận HTTP Request.
+- **AWS Lambda:** xử lý yêu cầu.
+- **Amazon DynamoDB:** lưu thông tin ghi chú (`MarkdownNotes`) và chỉ mục tìm kiếm (`MarkdownInvertedIndex`).
+- **Amazon S3:** lưu nội dung Markdown và tệp đính kèm.
 
 ## 2. API Base URL
 
@@ -19,17 +15,14 @@ Các dịch vụ AWS được sử dụng:
 https://{api-id}.execute-api.us-east-1.amazonaws.com
 ```
 
-Đây là URL mẫu. URL thực tế sẽ được cập nhật sau khi triển khai API Gateway trên AWS.
+Đây là URL mẫu, URL thực tế được cập nhật sau khi triển khai API Gateway.
 
 ## 3. Notes API
 
-Các API trong phần này được sử dụng để quản lý ghi chú.
-
 ### 3.1. Create Note
 
-- **Method:** POST
-- **Endpoint:** `/notes`
-- **Description:** Tạo một ghi chú mới.
+- **Method:** POST — **Endpoint:** `/notes`
+- **Status:** `201 Created`
 
 **Request Body:**
 
@@ -41,7 +34,7 @@ Các API trong phần này được sử dụng để quản lý ghi chú.
 }
 ```
 
-**Expected Response:**
+**Response:**
 
 ```json
 {
@@ -51,57 +44,28 @@ Các API trong phần này được sử dụng để quản lý ghi chú.
 ```
 
 **Processing:**
-
-1. Nhận thông tin ghi chú từ Request.
-2. Tạo ID cho ghi chú.
-3. Lưu nội dung Markdown vào S3.
-4. Lưu thông tin ghi chú vào DynamoDB.
-5. Xây dựng Inverted Index từ nội dung ghi chú và lưu vào DynamoDB.
+1. Nhận dữ liệu và tạo `noteId`.
+2. Lưu nội dung Markdown vào S3 (`notes/<noteId>.md`).
+3. Lưu thông tin ghi chú vào `MarkdownNotes`, tăng `totalNotes`.
+4. Sự kiện S3 kích hoạt Lambda `indexer` để xây dựng Inverted Index (bất đồng bộ).
 
 ### 3.2. Get All Notes
 
-- **Method:** GET
-- **Endpoint:** `/notes`
-- **Description:** Lấy danh sách ghi chú của người dùng.
-
-**Request Example:**
-
-```text
-GET /notes?userId=user001
-```
-
-**Expected Response:**
+- **Method:** GET — **Endpoint:** `/notes?userId=user001` — **Status:** `200 OK`
+- Truy vấn bằng GSI `UserIndex`, chỉ trả thông tin cơ bản, không trả nội dung Markdown.
 
 ```json
 {
   "notes": [
-    {
-      "noteId": "note001",
-      "title": "AWS Lambda"
-    },
-    {
-      "noteId": "note002",
-      "title": "Amazon S3"
-    }
+    { "noteId": "note001", "title": "AWS Lambda" },
+    { "noteId": "note002", "title": "Amazon S3" }
   ]
 }
 ```
 
-API trả về thông tin cơ bản của các ghi chú, không cần trả về toàn bộ nội dung Markdown.
-
 ### 3.3. Get Note Detail
 
-- **Method:** GET
-- **Endpoint:** `/notes/{noteId}`
-- **Description:** Lấy thông tin chi tiết của một ghi chú.
-
-**Request Example:**
-
-```text
-GET /notes/note001
-```
-
-**Expected Response:**
+- **Method:** GET — **Endpoint:** `/notes/{noteId}` — **Status:** `200 OK`, hoặc `404` nếu không tồn tại.
 
 ```json
 {
@@ -112,13 +76,11 @@ GET /notes/note001
 }
 ```
 
-Nội dung Markdown được lấy từ S3 thông qua AWS Lambda.
+Nội dung Markdown được Lambda đọc từ S3.
 
 ### 3.4. Update Note
 
-- **Method:** PUT
-- **Endpoint:** `/notes/{noteId}`
-- **Description:** Cập nhật tiêu đề và nội dung ghi chú.
+- **Method:** PUT — **Endpoint:** `/notes/{noteId}` — **Status:** `200 OK`
 
 **Request Body:**
 
@@ -129,7 +91,7 @@ Nội dung Markdown được lấy từ S3 thông qua AWS Lambda.
 }
 ```
 
-**Expected Response:**
+**Response:**
 
 ```json
 {
@@ -138,111 +100,84 @@ Nội dung Markdown được lấy từ S3 thông qua AWS Lambda.
 }
 ```
 
-**Processing:**
-
-1. Nhận thông tin cập nhật.
-2. Cập nhật nội dung Markdown trong S3.
-3. Cập nhật thông tin ghi chú trong DynamoDB.
-4. Xây dựng lại Inverted Index để đảm bảo chỉ mục tìm kiếm khớp với nội dung mới.
+**Processing:** ghi đè file `.md` trên S3, cập nhật `MarkdownNotes`. Lambda `indexer` dùng GSI `NoteIdIndex` để xóa các token cũ rồi ghi token mới.
 
 ### 3.5. Delete Note
 
-- **Method:** DELETE
-- **Endpoint:** `/notes/{noteId}`
-- **Description:** Xóa một ghi chú.
+- **Method:** DELETE — **Endpoint:** `/notes/{noteId}`
+- **Status:** `204 No Content` (không có body).
 
-**Request Example:**
+**Processing:** xóa file trên S3 và các tệp trong `attachments/<noteId>/`, xóa bản ghi trong `MarkdownNotes` (giảm `totalNotes`), xóa các bản ghi của ghi chú trong `MarkdownInvertedIndex` (tìm bằng GSI `NoteIdIndex`).
 
-```text
-DELETE /notes/note001
-```
+## 4. Attachments API
 
-**Expected Response:**
+### 4.1. Request Upload URL
+
+- **Method:** POST — **Endpoint:** `/notes/{noteId}/attachments` — **Status:** `200 OK`
+
+**Request Body:**
 
 ```json
 {
-  "message": "Note deleted successfully"
+  "fileName": "image.png",
+  "contentType": "image/png"
 }
 ```
 
-**Processing:**
+**Response:**
 
-1. Xóa nội dung ghi chú trong S3.
-2. Xóa thông tin ghi chú trong DynamoDB.
-3. Xóa các dữ liệu Inverted Index liên quan đến ghi chú.
-
-## 4. Search API
-
-### 4.1. Search Notes
-
-- **Method:** GET
-- **Endpoint:** `/search`
-- **Description:** Tìm kiếm ghi chú dựa trên từ khóa trong nội dung Markdown.
-
-**Request Example:**
-
-```text
-GET /search?q=Lambda&userId=user001
+```json
+{
+  "uploadUrl": "https://<bucket>.s3.amazonaws.com/attachments/note001/image.png?X-Amz-...",
+  "s3Key": "attachments/note001/image.png",
+  "expiresIn": 300
+}
 ```
 
-**Expected Response:**
+Client dùng `PUT` gửi file trực tiếp tới `uploadUrl`. Cách này tránh giới hạn kích thước payload của API Gateway (10 MB) và Lambda (6 MB).
+
+### 4.2. Get Download URL
+
+- **Method:** GET — **Endpoint:** `/notes/{noteId}/attachments/{fileName}` — **Status:** `200 OK`
+- Trả về presigned URL tạm thời để tải file (bucket vẫn giữ Block Public Access).
+
+## 5. Search API
+
+### 5.1. Search Notes
+
+- **Method:** GET — **Endpoint:** `/search?q=Lambda&userId=user001` — **Status:** `200 OK`
 
 ```json
 {
   "keyword": "Lambda",
   "results": [
-    {
-      "noteId": "note001",
-      "title": "AWS Lambda",
-      "score": 0.85
-    }
+    { "noteId": "note001", "title": "AWS Lambda", "score": 0.85 }
   ]
 }
 ```
 
-Trong đó:
+- `score`: điểm TF-IDF, kết quả sắp xếp giảm dần.
 
-- `keyword`: Từ khóa người dùng tìm kiếm.
-- `noteId`: ID của ghi chú phù hợp.
-- `title`: Tiêu đề ghi chú.
-- `score`: Điểm đánh giá mức độ phù hợp của ghi chú với từ khóa tìm kiếm.
+## 6. Search Algorithm
 
-Kết quả được sắp xếp theo điểm TF-IDF từ cao xuống thấp.
+1. Chuẩn hóa nội dung (chữ thường), tách từ và tạo bigram để hỗ trợ tiếng Việt.
+2. Lambda `indexer` ghi `(token, noteId, tf)` vào `MarkdownInvertedIndex`.
+3. Khi tìm kiếm, tách từ khóa và `Query` theo từng `token`.
+4. Tính `score = tf × log(N / df)` (cách lấy `N`, `df` xem `docs/data-model.md`).
+5. Sắp xếp và trả kết quả.
 
-## 5. Search Algorithm
-
-Hệ thống sử dụng thuật toán **Inverted Index kết hợp TF-IDF** để thực hiện tìm kiếm toàn văn.
-
-Quy trình xử lý:
-
-1. Nhận nội dung Markdown khi tạo hoặc cập nhật ghi chú.
-2. Chuẩn hóa nội dung và tách thành các từ khóa.
-3. Xây dựng Inverted Index để xác định những ghi chú chứa từng từ khóa.
-4. Lưu chỉ mục tìm kiếm vào DynamoDB.
-5. Khi người dùng tìm kiếm, API tra cứu các từ khóa trong Inverted Index.
-6. Tính điểm TF-IDF để đánh giá mức độ liên quan của từng ghi chú.
-7. Sắp xếp và trả về kết quả tìm kiếm.
-
-AWS Lambda chịu trách nhiệm xây dựng và cập nhật chỉ mục khi ghi chú được lưu hoặc thay đổi.
-
-## 6. Error Handling
-
-Các mã HTTP dự kiến sử dụng:
+## 7. Error Handling
 
 | Status Code | Meaning |
 |---|---|
-| 200 | OK - Yêu cầu thành công |
-| 201 | Created - Tạo ghi chú thành công |
-| 204 | No Content - Xóa thành công |
-| 400 | Bad Request - Dữ liệu gửi lên không hợp lệ |
-| 404 | Not Found - Không tìm thấy ghi chú |
-| 500 | Internal Server Error - Lỗi xử lý phía máy chủ |
+| 200 | OK |
+| 201 | Created — tạo ghi chú thành công |
+| 204 | No Content — xóa thành công (không có body) |
+| 400 | Bad Request — dữ liệu không hợp lệ |
+| 404 | Not Found — không tìm thấy ghi chú |
+| 500 | Internal Server Error |
 
-## 7. Notes
+## 8. Notes
 
-- Đây là bản thiết kế API ban đầu phục vụ giai đoạn xây dựng kiến trúc hệ thống.
-- Các API được thiết kế dựa trên những chức năng chính của đề bài.
-- Nội dung Markdown và tệp đính kèm được lưu trữ trên Amazon S3.
-- Thông tin ghi chú và Inverted Index được lưu trữ trên Amazon DynamoDB.
-- Chi tiết về cấu trúc dữ liệu, cách lưu trữ tệp đính kèm và xử lý Request/Response sẽ được hoàn thiện trong quá trình triển khai.
-- Cơ chế xác thực người dùng chưa nằm trong phạm vi thiết kế ban đầu.
+- Đây là thiết kế API ban đầu, có thể điều chỉnh khi triển khai.
+- Cơ chế xác thực người dùng chưa nằm trong phạm vi giai đoạn 1; `userId` được truyền trực tiếp.
