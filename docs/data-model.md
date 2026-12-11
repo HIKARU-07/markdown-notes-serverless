@@ -13,7 +13,7 @@ Các tài nguyên dưới đây **đã được tạo** trong tuần 1 tại reg
 
 ## 2. Amazon S3
 
-Bucket: `markdown-notes-serverless-25110197` (minh chứng: [04](../evidence/week1/04-s3-bucket.png), [09](../evidence/week1/09-cli-identity-s3-security.png)).
+Bucket: `markdown-notes-serverless-25110197` (minh chứng: [04](../evidence/image/04-s3-bucket.png), [09](../evidence/image/09-cli-identity-s3-security.png)).
 
 Cấu trúc đường dẫn sẽ dùng:
 
@@ -30,7 +30,7 @@ Cả hai bảng dùng chế độ on-demand (`PAY_PER_REQUEST`).
 
 ### 3.1. Bảng MarkdownNotes
 
-Minh chứng: [05](../evidence/week1/05-dynamodb-notes.png).
+Minh chứng: [05](../evidence/image/05-dynamodb-notes.png).
 
 | Thuộc tính | Kiểu | Vai trò |
 |---|---|---|
@@ -56,7 +56,7 @@ Ví dụ một bản ghi:
 
 ### 3.2. Bảng MarkdownInvertedIndex
 
-Minh chứng: [06](../evidence/week1/06-dynamodb-index.png), [10](../evidence/week1/10-gsi-noteidindex.png).
+Minh chứng: [06](../evidence/image/06-dynamodb-index.png), [10](../evidence/image/10-gsi-noteidindex.png).
 
 | Thuộc tính | Kiểu | Vai trò |
 |---|---|---|
