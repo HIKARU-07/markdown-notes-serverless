@@ -32,9 +32,13 @@ backend/
 │   └── search_notes/
 │
 ├── shared/
+│   ├── tokenizer.py
 │   ├── s3_service.py
 │   ├── dynamodb_service.py
 │   └── index_builder.py
+│
+├── tests/
+│   └── test_tokenizer.py
 │
 ├── requirements.txt
 └── README.md
@@ -73,4 +77,19 @@ Trong dự án, nhóm em dự kiến sử dụng hai dịch vụ để lưu tr�
 - Lưu các tệp đính kèm của ghi chú.
 
 **Amazon DynamoDB:**
-- Lưu thông tin cơ bản của các ghi chú
+- Lưu thông tin cơ bản của các ghi chú (`MarkdownNotes`: tiêu đề, đường dẫn S3, người dùng, thời gian cập nhật).
+- Lưu Inverted Index (`MarkdownInvertedIndex`: token, noteId, tf), kèm GSI `NoteIdIndex` để xóa chỉ mục cũ khi sửa hoặc xóa ghi chú.
+
+Chi tiết xem `docs/data-model.md`.
+
+## 6. Development Status
+
+- Đã hoàn thành: module tách từ `tokenizer` (chữ thường, tách từ, bigram) và test đơn vị.
+- Chưa làm: các hàm Lambda và tích hợp với S3/DynamoDB (tuần 2).
+
+Chạy test:
+
+```bash
+pip install pytest
+python -m pytest backend/tests
+```
