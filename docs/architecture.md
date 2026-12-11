@@ -38,6 +38,8 @@ Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền t�
 | DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [05](../evidence/week1/05-dynamodb-notes.png), [06](../evidence/week1/06-dynamodb-index.png), [10](../evidence/week1/10-gsi-noteidindex.png) |
 | Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [07a](../evidence/week1/07a-tags-s3.png), [07b](../evidence/week1/07b-tags-dynamodb-notes.png), [07c](../evidence/week1/07c-tags-dynamodb-index.png) |
 
+Về VPC: kiến trúc của nhóm là serverless nên không cần tạo VPC riêng và không đặt Lambda trong VPC. Lambda chỉ gọi S3 và DynamoDB qua endpoint công khai của AWS; nếu đặt Lambda trong VPC thì phải thêm NAT Gateway hoặc VPC endpoint, làm tăng chi phí và độ phức tạp mà không cần thiết cho đề tài này.
+
 **Về VPC:** kiến trúc của nhóm là serverless nên không cần tạo VPC riêng và không đặt Lambda trong VPC. Lambda chỉ gọi S3 và DynamoDB qua endpoint công khai của AWS; nếu đặt Lambda trong VPC thì phải thêm NAT Gateway hoặc VPC endpoint, làm tăng chi phí và độ phức tạp mà không cần thiết cho đề tài này.
 
 ## 4. Architecture Diagram
