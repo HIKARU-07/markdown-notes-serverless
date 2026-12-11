@@ -46,10 +46,9 @@ Sản phẩm bàn giao: `docs/data-model.md`, `docs/api-spec.md`, `backend/READM
 
 ## Sử dụng AI
 - Công cụ: Claude (Claude Sonnet) và ChatGPT (GPT-6).
-- Claude: rà soát bố cục repo, kiểm tra ảnh minh chứng, vẽ sơ đồ draw.io, soạn và chỉnh tài liệu trong `docs/`, soạn mẫu báo cáo và worklog.
+- Claude: rà soát bố cục repo, kiểm tra ảnh minh chứng, vẽ sơ đồ draw.io, soạn mẫu báo cáo.
 - ChatGPT: nhận xét hướng triển khai, chỉ ra thiếu sót và đề xuất cải thiện, soạn nháp tài liệu kiến trúc.
 - Phần nhóm tự làm: tạo tài nguyên trên AWS Console, chạy lệnh CLI trên CloudShell, chụp và đặt tên ảnh minh chứng, đọc lại và chỉnh sửa tài liệu cho khớp thực tế, điền số giờ, đưa mã nguồn lên GitHub.
-- Cam kết: nhóm hiểu và giải trình được toàn bộ cấu hình và code.
 
 ## Khó khăn
 - Không dùng được OpenSearch nên phải tự thiết kế Inverted Index trên DynamoDB để tìm kiếm không phải quét cả bảng.
