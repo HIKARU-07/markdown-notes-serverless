@@ -69,4 +69,6 @@ fetch(`${API_BASE_URL}/notes`)
 
 ## 6. Development Status
 
-Hiện tại, nhóm
+Hiện tại, nhóm chưa triển khai giao diện. Trong tuần 1, nhóm mới hoàn thành việc thiết kế kiến trúc và chuẩn bị hạ tầng AWS (xem `docs/architecture.md`).
+
+Giao diện sẽ được xây dựng từ tuần 2 sau khi API cơ bản hoạt động. Cách đặt giao diện web (S3 static website bằng bucket riêng hoặc cách khác) sẽ được quyết định ở tuần 2.
