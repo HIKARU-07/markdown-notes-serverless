@@ -31,12 +31,12 @@ Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền t�
 
 | Hạng mục | Kết quả thực hiện | Minh chứng |
 |---|---|---|
-| Learner Lab | Đã khởi động lab, ngân sách sử dụng 0/50 USD. | [01](../evidence/week1/01-learner-lab.png) |
-| Region | Toàn bộ tài nguyên đặt tại `us-east-1` (N. Virginia). | [02](../evidence/week1/02-region.png) |
-| IAM | Dùng `LabRole` có sẵn, không tạo IAM user/role mới. | [03](../evidence/week1/03-iam-labrole.png) |
-| S3 | Đã tạo bucket `markdown-notes-serverless-25110197`, bật Block Public Access (4/4), mã hóa mặc định SSE-S3. | [04](../evidence/week1/04-s3-bucket.png), [09](../evidence/week1/09-cli-identity-s3-security.png) |
-| DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [05](../evidence/week1/05-dynamodb-notes.png), [06](../evidence/week1/06-dynamodb-index.png), [10](../evidence/week1/10-gsi-noteidindex.png) |
-| Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [07a](../evidence/week1/07a-tags-s3.png), [07b](../evidence/week1/07b-tags-dynamodb-notes.png), [07c](../evidence/week1/07c-tags-dynamodb-index.png) |
+| Learner Lab | Đã khởi động lab, ngân sách sử dụng 0/50 USD. | [01](../evidence/image/01-learner-lab.png) |
+| Region | Toàn bộ tài nguyên đặt tại `us-east-1` (N. Virginia). | [02](../evidence/image/02-region.png) |
+| IAM | Dùng `LabRole` có sẵn, không tạo IAM user/role mới. | [03](../evidence/image/03-iam-labrole.png) |
+| S3 | Đã tạo bucket `markdown-notes-serverless-25110197`, bật Block Public Access (4/4), mã hóa mặc định SSE-S3. | [04](../evidence/image/04-s3-bucket.png), [09](../evidence/image/09-cli-identity-s3-security.png) |
+| DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [05](../evidence/image/05-dynamodb-notes.png), [06](../evidence/image/06-dynamodb-index.png), [10](../evidence/image/10-gsi-noteidindex.png) |
+| Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [07a](../evidence/image/07a-tags-s3.png), [07b](../evidence/image/07b-tags-dynamodb-notes.png), [07c](../evidence/image/07c-tags-dynamodb-index.png) |
 
 Về VPC: kiến trúc của nhóm là serverless nên không cần tạo VPC riêng và không đặt Lambda trong VPC. Lambda chỉ gọi S3 và DynamoDB qua endpoint công khai của AWS; nếu đặt Lambda trong VPC thì phải thêm NAT Gateway hoặc VPC endpoint, làm tăng chi phí và độ phức tạp mà không cần thiết cho đề tài này.
 
@@ -45,8 +45,7 @@ Về VPC: kiến trúc của nhóm là serverless nên không cần tạo VPC ri
 
 Sơ đồ nền tảng đã triển khai trong tuần 1:
 
-![Kiến trúc nền tảng tuần 1](../evidence/image/08-architecture.png)
-
+![Kiến trúc tuần 1](../evidence/image/08-architecture.png)
 *Hình 1. Các tài nguyên AWS đã tạo trong tuần 1 (file nguồn: `docs/architecture-week1.drawio`).*
 
 **Giải thích:**
