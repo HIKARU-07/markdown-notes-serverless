@@ -44,7 +44,7 @@ Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền t�
 
 Sơ đồ nền tảng đã triển khai trong tuần 1:
 
-![Kiến trúc nền tảng tuần 1](../evidence/week1/08-architecture.png)
+![Kiến trúc nền tảng tuần 1](../evidence/image/08-architecture.png)
 
 *Hình 1. Các tài nguyên AWS đã tạo trong tuần 1 (file nguồn: `docs/architecture-week1.drawio`).*
 
