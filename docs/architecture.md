@@ -29,14 +29,17 @@ Nhóm sử dụng IAM LabRole được cung cấp trong AWS Learner Lab để c�
 
 Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền tảng sau.
 
+## 3. Foundation Setup (Week 1)
+
+Trong tuần 1, nhóm đã hoàn thành các công việc chuẩn bị nền tảng sau.
+
 | Hạng mục | Kết quả thực hiện | Minh chứng |
 |---|---|---|
-| Learner Lab | Đã khởi động lab, ngân sách sử dụng 0/50 USD. | [01](../evidence/image/01-learner-lab.png) |
-| Region | Toàn bộ tài nguyên đặt tại `us-east-1` (N. Virginia). | [02](../evidence/image/02-region.png) |
-| IAM | Dùng `LabRole` có sẵn, không tạo IAM user/role mới. | [03](../evidence/image/03-iam-labrole.png) |
-| S3 | Đã tạo bucket `markdown-notes-serverless-25110197`, bật Block Public Access (4/4), mã hóa mặc định SSE-S3. | [04](../evidence/image/04-s3-bucket.png), [09](../evidence/image/09-cli-identity-s3-security.png) |
-| DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [05](../evidence/image/05-dynamodb-notes.png), [06](../evidence/image/06-dynamodb-index.png), [10](../evidence/image/10-gsi-noteidindex.png) |
-| Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [07a](../evidence/image/07a-tags-s3.png), [07b](../evidence/image/07b-tags-dynamodb-notes.png), [07c](../evidence/image/07c-tags-dynamodb-index.png) |
+| Learner Lab | Đã khởi động lab, ngân sách sử dụng 0/50 USD. | [Learner Lab](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/01-learner-lab.png) |
+| IAM | Dùng `LabRole` có sẵn, không tạo IAM user/role mới. | [IAM LabRole](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/03-iam-labrole.png) |
+| S3 | Đã tạo bucket `markdown-notes-serverless-25110197`, bật Block Public Access (4/4), mã hóa mặc định SSE-S3. | [S3 bucket](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/04-s3-bucket.png), [CLI kiểm tra S3](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/09-cli-identity-s3-security.png) |
+| DynamoDB | Đã tạo bảng `MarkdownNotes` và `MarkdownInvertedIndex`, chế độ on-demand. | [Bảng MarkdownNotes](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/05-dynamodb-notes.png), [Bảng MarkdownInvertedIndex](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/06-dynamodb-index.png), [GSI NoteIdIndex](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/10-gsi-noteidindex.png) |
+| Tags | Gắn `Project = MarkdownNotes`, `Owner = 25110197` cho S3 và hai bảng DynamoDB. | [Tag S3](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/07a-tags-s3.png), [Tag MarkdownNotes](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/07b-tags-dynamodb-notes.png), [Tag MarkdownInvertedIndex](https://github.com/HIKARU-07/markdown-notes-serverless/blob/main/evidence/image/07c-tags-dynamodb-index.png) |
 
 Về VPC: kiến trúc của nhóm là serverless nên không cần tạo VPC riêng và không đặt Lambda trong VPC. Lambda chỉ gọi S3 và DynamoDB qua endpoint công khai của AWS; nếu đặt Lambda trong VPC thì phải thêm NAT Gateway hoặc VPC endpoint, làm tăng chi phí và độ phức tạp mà không cần thiết cho đề tài này.
 
@@ -46,7 +49,7 @@ Về VPC: kiến trúc của nhóm là serverless nên không cần tạo VPC ri
 Sơ đồ nền tảng đã triển khai trong tuần 1:
 
 ![Kiến trúc tuần 1](../evidence/image/08-architecture.png)
-*Hình 1. Các tài nguyên AWS đã tạo trong tuần 1 (file nguồn: `docs/architecture-week1.drawio`).*
+*Hình 1. Các tài nguyên AWS đã tạo trong tuần 1.*
 
 **Giải thích:**
 - Sinh viên đăng nhập Learner Lab và sử dụng IAM LabRole để thao tác với các dịch vụ.
