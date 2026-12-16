@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Notes</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6578; --line:#d5dae3; --bg:#fbfbf9; --accent:#1f5f8b; --warn:#a33a2a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6e9ef; --muted:#9aa4b5; --line:#343c4d; --bg:#161a22; --accent:#6fb3e0; --warn:#e58a7a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { display:grid; grid-template-columns: minmax(240px, 320px) 1fr; gap:24px; max-width:1040px; margin:0 auto; padding:20px; }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+  h1 { font-size:1.3rem; margin:0 0 12px; }
+  h2 { font-size:1rem; margin:20px 0 8px; }
+  input, textarea, button { font:inherit; color:inherit; }
+  input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; margin-bottom:8px; }
+  textarea { min-height:260px; resize:vertical; font-family: Consolas, monospace; font-size:.92rem; }
+  button { padding:7px 14px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:var(--bg); cursor:pointer; }
+  button.plain { background:transparent; color:var(--accent); }
+  button.danger { background:transparent; border-color:var(--warn); color:var(--warn); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li button { width:100%; text-align:left; background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; padding:8px 4px; }
+  li button[aria-current="true"] { color:var(--accent); font-weight:600; }
+  .score { color:var(--muted); font-size:.85rem; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  #msg { color:var(--muted); min-height:1.5em; }
+  #msg.error { color:var(--warn); }
+  .empty { color:var(--muted); padding:8px 4px; }
+</style>
+</head>
+<body>
+<main>
+  <aside>
+    <h1>Markdown Notes</h1>
+    <label for="api">Địa chỉ API</label>
+    <input id="api" placeholder="https://abc123.execute-api.us-east-1.amazonaws.com">
+    <label for="uid">Mã người dùng</label>
+    <input id="uid" value="user001">
+    <h2>Tìm trong ghi chú</h2>
+    <div class="row"><input id="q" placeholder="Ví dụ: lambda"><button id="search">Tìm</button></div>
+    <h2 id="listTitle">Ghi chú của bạn</h2>
+    <ul id="list"></ul>
+  </aside>
+  <section>
+    <label for="title">Tiêu đề</label>
+    <input id="title">
+    <label for="content">Nội dung Markdown</label>
+    <textarea id="content"></textarea>
+    <div class="row">
+      <button id="save">Lưu ghi chú</button>
+      <button id="new" class="plain">Ghi chú mới</button>
+      <button id="del" class="danger">Xóa ghi chú</button>
+    </div>
+    <h2>Tệp đính kèm</h2>
+    <div class="row">
+      <input id="file" type="file" style="width:auto">
+      <button id="up" class="plain">Tải lên</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null; // noteId đang mở, null = ghi chú mới
+
+$("api").value = localStorage.getItem("api") || "";
+
+function say(text, isError) { const m = $("msg"); m.textContent = text; m.className = isError ? "error" : ""; }
+const userId = () => $("uid").value.trim();
+const enc = encodeURIComponent;
+
+async function call(method, path, body) {
+  const base = $("api").value.trim().replace(/\/$/, "");
+  if (!base) throw new Error("Hãy nhập địa chỉ API trước.");
+  localStorage.setItem("api", base);
+  const res = await fetch(base + path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Lỗi " + res.status);
+  return data;
+}
+
+function render(items, emptyText) {
+  const ul = $("list");
+  ul.replaceChildren();
+  if (!items.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = emptyText; ul.append(li); return; }
+  for (const n of items) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.textContent = n.title;
+    if (n.score !== undefined) { const s = document.createElement("span"); s.className = "score"; s.textContent = "  điểm " + n.score; b.append(s); }
+    if (n.noteId === current) b.setAttribute("aria-current", "true");
+    b.onclick = () => run(() => openNote(n.noteId));
+    li.append(b); ul.append(li);
+  }
+}
+
+async function refresh() {
+  const r = await call("GET", "/notes?userId=" + enc(userId()));
+  $("listTitle").textContent = "Ghi chú của bạn";
+  render(r.notes, "Chưa có ghi chú nào. Hãy viết ghi chú đầu tiên.");
+}
+
+async function openNote(id) {
+  const n = await call("GET", "/notes/" + enc(id));
+  current = id; $("title").value = n.title; $("content").value = n.content;
+  say("Đang mở ghi chú " + id); await refresh();
+}
+
+async function run(fn) { try { await fn(); } catch (e) { say(e.message, true); } }
+
+$("save").onclick = () => run(async () => {
+  const body = { title: $("title").value, content: $("content").value };
+  if (current) await call("PUT", "/notes/" + enc(current), body);
+  else current = (await call("POST", "/notes", { ...body, userId: userId() })).noteId;
+  say("Đã lưu. Chỉ mục tìm kiếm cập nhật sau vài giây."); await refresh();
+});
+$("new").onclick = () => { current = null; $("title").value = ""; $("content").value = ""; say("Ghi chú mới."); };
+$("del").onclick = () => run(async () => {
+  if (!current) throw new Error("Chưa mở ghi chú nào để xóa.");
+  if (!confirm("Xóa ghi chú này cùng các tệp đính kèm?")) return;
+  await call("DELETE", "/notes/" + enc(current));
+  current = null; $("title").value = ""; $("content").value = ""; say("Đã xóa ghi chú."); await refresh();
+});
+$("search").onclick = () => run(async () => {
+  const q = $("q").value.trim();
+  if (!q) return refresh();
+  const r = await call("GET", "/search?q=" + enc(q) + "&userId=" + enc(userId()));
+  $("listTitle").textContent = "Kết quả cho “" + q + "”";
+  render(r.results, "Không có ghi chú nào khớp.");
+});
+$("up").onclick = () => run(async () => {
+  const f = $("file").files[0];
+  if (!current) throw new Error("Hãy lưu hoặc mở một ghi chú trước khi đính kèm tệp.");
+  if (!f) throw new Error("Chưa chọn tệp.");
+  const type = f.type || "application/octet-stream";
+  const r = await call("POST", "/notes/" + enc(current) + "/attachments", { fileName: f.name, contentType: type });
+  const put = await fetch(r.uploadUrl, { method: "PUT", headers: { "Content-Type": type }, body: f });
+  if (!put.ok) throw new Error("Tải lên S3 thất bại (" + put.status + ").");
+  say("Đã đính kèm " + f.name);
+});
+</script>
+</body>
+</html>
