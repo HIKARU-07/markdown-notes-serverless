@@ -73,3 +73,13 @@ Sản phẩm bàn giao: mã nguồn trong `backend/` và `frontend/`, bộ test 
 
 ## Minh chứng
 Xem [evidence/week2/README.md](../evidence/week2/README.md).
+
+## Định hướng tuần 3
+Theo kế hoạch đề tài: tích hợp, bảo mật, giám sát CloudWatch và tự động hóa IaC.
+- IaC: chuyển 3 script `backend/deploy/` thành template CloudFormation hoặc SAM (nếu Learner Lab hỗ trợ), triển khai lại từ template để kiểm tra chạy lặp được.
+- Giám sát (CloudWatch): tạo dashboard và alarm cho 3 Lambda (số lỗi, thời gian chạy, số lần gọi), đặt thời gian lưu log, chụp minh chứng.
+- Bảo mật: siết CORS (`AllowedOrigins` đang là `*`), rà lại quyền LabRole, giữ Block Public Access cho bucket dữ liệu, kiểm tra tag `Project`/`Owner` trên mọi tài nguyên.
+- Frontend: chọn nơi đặt (S3 static website bằng bucket riêng nếu Learner Lab cho phép mở public), cập nhật địa chỉ API.
+- Chất lượng tìm kiếm: thử dữ liệu tiếng Việt có dấu trên AWS thật, đo thời gian phản hồi của `GET /search`.
+- Tài liệu: cập nhật `infra/README.md`, `docs/architecture.md`, viết worklog và minh chứng tuần 3.
+- Chi phí: chụp ngân sách Learner Lab đầu và cuối mỗi buổi để có số liệu cho báo cáo chi phí cuối đợt. Chưa xóa tài nguyên, việc dọn dẹp làm ở tuần 4.
