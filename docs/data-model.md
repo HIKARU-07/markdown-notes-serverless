@@ -95,7 +95,9 @@ GSI `NoteIdIndex` (PK `noteId`, SK `token`, projection `KEYS_ONLY`): khi sửa h
 - N (tổng số ghi chú) lấy từ `totalNotes` của item `__STATS__`, được cập nhật bằng `ADD` nguyên tử khi tạo hoặc xóa ghi chú. Code dùng `max(N, df)` để phòng trường hợp bộ đếm bị lệch.
 - IDF: `idf = log(1 + N / df)`.
 - Điểm: `score = tf × idf`, cộng điểm các token của truy vấn cho mỗi ghi chú, sau đó sắp xếp giảm dần.
- 
+
+Giải thích sự biệt trong thiết kế tuần 1 (`log(N / df)`): khi từ xuất hiện trong mọi ghi chú (`df = N`) hoặc chỉ có 1 ghi chú (`N = 1`) thì `log(1) = 0`, mọi kết quả đều 0 điểm. Công thức `log(1 + N / df)` luôn cho điểm lớn hơn 0 nhưng từ hiếm vẫn nặng hơn từ phổ biến.
+  
 ## 5. Tổng kết
  
 | Dịch vụ | Vai trò |
