@@ -24,12 +24,11 @@ Thư mục chứa ảnh minh chứng cho việc triển khai Lambda, S3 trigger,
 | 14 | DELETE trả 204, tìm kiếm và chỉ mục đã sạch | w2-14-delete.png | Done |
 | 15 | Log CloudWatch của indexer | w2-15-cloudwatch-indexer.png | Done |
 | 16 | Presigned URL: PUT trả 200, S3 có tệp | w2-16-presigned-upload.png | Done |
-| 17 | pytest pass trên máy B | w2-17-pytest.png | Pending |
+| 17 | pytest pass trên máy B | w2-17-pytest.png | Done |
 
 ## 3. Screenshot Requirements
 
 Mỗi ảnh cần thể hiện: Account ID, Region, ngày giờ (qua hàm `stamp`), lệnh đã chạy và kết quả tương ứng.
-
 
 
 ## 4. Ghi chú
