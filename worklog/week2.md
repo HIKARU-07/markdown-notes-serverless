@@ -3,6 +3,7 @@
 ## Thông tin dự án
 - Dự án: Markdown Notes Application with Self-Built Full-Text Search
 - Nhóm: Serverless
+- Thành viên: 25110197 Lê Bùi Minh Hiếu và 25110205 Phạm Minh Hoàng
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 - Giai đoạn: Tuần 2 (triển khai chức năng cốt lõi trên AWS), hạn nộp 18/12/2026
