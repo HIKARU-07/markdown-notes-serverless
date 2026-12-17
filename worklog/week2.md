@@ -6,37 +6,38 @@
 - Thành viên: 25110197 Lê Bùi Minh Hiếu và 25110205 Phạm Minh Hoàng
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
-- Giai đoạn: Tuần 2 (triển khai chức năng cốt lõi trên AWS), hạn nộp 18/12/2026
-- Nguyên tắc chia việc: chỉ một thành viên vào được môi trường AWS Learner Lab. Thành viên 2 (B) cài đặt code và kiểm thử trên máy bằng AWS giả lập (moto), có sự hỗ trợ của thành viên 1 (A) về thông tin môi trường AWS thật. Thành viên 1 triển khai và kiểm thử code đó trên AWS thật, rồi phản hồi lỗi cho B. Hai thành viên đọc code chéo để cùng giải thích được toàn bộ hệ thống.
+- Giai đoạn: Tuần 2 triển khai chức năng cốt lõi trên AWS
+- Nguyên tắc chia việc: chỉ một thành viên vào được môi trường AWS Learner Lab. Thành viên 2 (B) cài đặt code và kiểm thử trên máy bằng AWS giả lập (moto), có sự hỗ trợ của thành viên 1 (A) về thông tin môi trường AWS thật. Thành viên 1 triển khai và kiểm thử code đó trên AWS thật, rồi phản hồi lỗi cho B. Hai thành viên cùng triển khai code trong quá trình làm việc để hiểu rõ về hệ thống.
 
-## Thành viên 1 — 25110197 (Trưởng nhóm) — Triển khai, kiểm thử trên AWS và hỗ trợ B
+## Thành viên 1 - 25110197 (Trưởng nhóm) - Triển khai, kiểm thử trên AWS và hỗ trợ code cho B
 
 | Công việc | Giờ | Trạng thái |
 |---|---:|---|
-| A1. Chuẩn bị CloudShell, clone repo, kiểm tra tài nguyên tuần 1 (bucket, 2 bảng) và projection của 2 GSI (UserIndex = ALL, NoteIdIndex = KEYS_ONLY); cung cấp cho B thông tin cấu hình thật (tên bucket, tên bảng, GSI) để code khớp với AWS | 0.75 | Completed |
-| A2. Chạy `01_lambda.sh` tạo 3 hàm Lambda (notes-api, search-api, indexer), đọc hiểu từng hàm, test trực tiếp bằng `lambda invoke` | 1.5 | Completed |
-| A3. Chạy `02_s3_trigger.sh`: CORS bucket, trigger S3 → indexer (prefix `notes/`, suffix `.md`), kiểm tra bằng CLI | 1.5 | Completed |
-| A4. Chạy `03_api.sh`: HTTP API, 2 integration, 8 route, stage `$default`, kiểm tra route và CORS; gửi địa chỉ API cho B để thử frontend | 1.5 | Completed |
-| A5. Test đầu-cuối trên AWS thật bằng curl (tạo, xem, sửa, xóa, tìm kiếm, userId khác, mã lỗi, CORS), đọc CloudWatch Logs; báo kết quả và lỗi cho B để B sửa code | 2 | Completed |
-| A6. Test presigned URL (PUT tệp lên S3, tải xuống, từ chối tên tệp không hợp lệ) | 0.75 | Completed |
-| A7. Chụp minh chứng (có Account ID, Region, giờ), cập nhật `infra/README.md`, viết `evidence/week2/README.md` | 1 | Completed |
-| Buổi đọc code chéo với B | 0.5 | Completed |
-| Tổng | 9.5 | |
+| A1. Chuẩn bị CloudShell, clone repo, kiểm tra tài nguyên tuần 1 (bucket, 2 bảng) và projection của 2 GSI (UserIndex = ALL, NoteIdIndex = KEYS_ONLY); cung cấp cho B thông tin cấu hình thật (tên bucket, tên bảng, GSI) để code khớp với AWS | 1 | Done |
+| A2. Chạy `01_lambda.sh` tạo 3 hàm Lambda (notes-api, search-api, indexer), đọc hiểu từng hàm, test trực tiếp bằng `lambda invoke` | 1.5 | Done |
+| A3. Chạy `02_s3_trigger.sh`: CORS bucket, trigger S3 → indexer (prefix `notes/`, suffix `.md`), kiểm tra bằng CLI | 1.5 | Done |
+| A4. Chạy `03_api.sh`: HTTP API, 2 integration, 8 route, stage `$default`, kiểm tra route và CORS; gửi địa chỉ API cho B để thử frontend | 2 | Done |
+| A5. Test đầu-cuối trên AWS thật bằng curl (tạo, xem, sửa, xóa, tìm kiếm, userId khác, mã lỗi, CORS), đọc CloudWatch Logs; báo kết quả và lỗi cho B để B sửa code | 2 | Done |
+| A6. Test presigned URL (PUT tệp lên S3, tải xuống, từ chối tên tệp không hợp lệ) | 1 | Done |
+| A7. Chụp minh chứng (có Account ID, Region, giờ), cập nhật `infra/README.md`, viết `evidence/week2/README.md` | 1 | Done |
+| Buổi đọc code chéo với B | 1 | Done |
+| Tổng | 11 | |
 
 Sản phẩm bàn giao: 3 hàm Lambda, trigger S3, CORS bucket và HTTP API chạy trên AWS; thư mục `evidence/week2/` cùng ảnh trong `evidence/image/`; `infra/README.md` đã cập nhật; phần worklog này.
 
-## Thành viên 2 — 25110205 — Cài đặt code và kiểm thử trên máy (có sự hỗ trợ của A)
+## Thành viên 2 - 25110205 - Cài đặt code và kiểm thử trên máy 
 
-| Công việc | Giờ | Hỗ trợ từ A | Trạng thái |
-|---|---:|---|---|
-| B1. Cài Python, chạy pytest, đọc spec và code mẫu | 0.75 | A cung cấp thông tin tài nguyên tuần 1 | Completed |
-| B2. Cài đặt `common.py`, `notes_api.py` (CRUD, presigned URL), thêm test các trường hợp lỗi | 2 | A kiểm tra tên bảng, tên bucket, GSI trên AWS thật | Completed |
-| B3. Cài đặt `scoring.py`, `search_api.py`, thêm test TF-IDF | 1.5 | A thử tìm kiếm trên AWS thật, báo kết quả | Completed |
-| B4. Cài đặt `indexer.py`, `index_store.py`, `tokenizer.py`, test với dữ liệu tiếng Việt có dấu | 1.25 | A chạy indexer trên AWS, gửi log CloudWatch khi có lỗi | Completed |
-| B5. Cài đặt frontend `index.html`, chạy local (`python -m http.server 8080`), thử với API thật | 1.5 | A gửi địa chỉ API sau khi tạo HTTP API | Completed |
-| B6. Cập nhật `docs/api-spec.md`, `docs/architecture.md`, `docs/data-model.md`, worklog tuần 2, khai báo AI | 1 | A cung cấp kết quả triển khai để ghi vào tài liệu | Completed |
-| Buổi đọc code chéo với A | 0.5 | | Completed |
-| Tổng | 8.5 | | |
+| Công việc | Giờ | Trạng thái |
+|---|---:|---|
+| B1. Chuẩn bị môi trường: chép code vào repo, cài `pytest`, `boto3`, `moto`, chạy pytest, đọc `docs/api-spec.md` và `tokenizer.py` | 1 | Done |
+| B2. Cài đặt `common.py`, `notes_api.py` (CRUD, presigned URL đính kèm), thêm test các trường hợp lỗi (thiếu trường, `noteId` không tồn tại, `userId` không khớp) | 2 | Done |
+| B3. Cài đặt `scoring.py` (TF-IDF, IDF = `log(1 + N/df)`), `search_api.py` (bắt buộc `userId`), thêm test TF-IDF | 1.5 | Done |
+| B4. Cài đặt `indexer.py`, `index_store.py`, `tokenizer.py` (lập chỉ mục tiêu đề + nội dung, xóa token cũ qua `NoteIdIndex`), test dữ liệu tiếng Việt có dấu | 1.5 | Done |
+| B5. Cài đặt frontend `index.html`, chạy local, thử với API thật do A gửi, báo lỗi cho A | 2 | Done |
+| B6. Cập nhật `docs/api-spec.md`, `docs/architecture.md`, `docs/data-model.md`, worklog tuần 2, khai báo AI | 1 | Done |
+| Buổi đọc code chéo với A | 1 | Done |
+| Tổng | 10 | |
+
 
 Sản phẩm bàn giao: mã nguồn trong `backend/` và `frontend/`, bộ test pytest (11 test pass trên máy, ảnh `w2-17`), tài liệu `docs/` đã cập nhật, phần worklog này.
 
@@ -66,9 +67,9 @@ Sản phẩm bàn giao: mã nguồn trong `backend/` và `frontend/`, bộ test 
 ## Khai báo sử dụng AI
 - Có sử dụng LLM/AI: Có.
 - Claude hỗ trợ giải thích và phân tích code Lambda, script triển khai, frontend và test.
-- B tham khảo và cài đặt code vào repo và chạy test trên máy; A triển khai và kiểm thử trên AWS.
+- B cài đặt code, A hỗ trợ viết code; A triển khai và kiểm thử trên AWS, B chạy test trên máy. 
 - Phần triển khai và kiểm thử trên AWS Learner Lab do nhóm thực hiện.
 - Số giờ trong worklog là số giờ thực tế.
 
 ## Minh chứng
-Xem `evidence/week2/README.md`.
+Xem [evidence/week2/README.md](../evidence/week2/README.md).
