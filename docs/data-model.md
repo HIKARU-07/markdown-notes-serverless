@@ -63,7 +63,7 @@ Ví dụ một bản ghi:
  
 ### 3.2. Bảng MarkdownInvertedIndex
  
-Minh chứng: [06-dynamodb-index](../evidence/image/06-dynamodb-index.png), [10](../evidence/image/10-gsi-noteidindex.png).
+Minh chứng: [06-dynamodb-index](../evidence/image/06-dynamodb-index.png), [10-gsi-noteidindex](../evidence/image/10-gsi-noteidindex.png).
  
 | Thuộc tính | Kiểu | Vai trò |
 |---|---|---|
