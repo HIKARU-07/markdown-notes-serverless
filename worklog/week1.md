@@ -7,7 +7,7 @@
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 
-## Thành viên 1 — 25110197 (Trưởng nhóm) — Phụ trách AWS
+## Thành viên 1 - 25110197 (Trưởng nhóm) - Phụ trách AWS
 
 | Công việc | Giờ | Trạng thái |
 |---|---:|---|
@@ -21,7 +21,7 @@
 
 Sản phẩm bàn giao: `docs/architecture.md`, sơ đồ kiến trúc, thư mục minh chứng `evidence/`, phần báo cáo tìm hiểu AWS.
 
-## Thành viên 2 — 25110205 — Phụ trách thiết kế hệ thống
+## Thành viên 2 - 25110205 - Phụ trách thiết kế hệ thống
 
 | Công việc | Giờ | Trạng thái |
 |---|---:|---|
