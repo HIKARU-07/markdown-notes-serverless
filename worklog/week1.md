@@ -3,6 +3,7 @@
 ## Thông tin dự án
 - Dự án: Markdown Notes Application
 - Nhóm: Serverless
+- Thành viên: 25110197 Lê Bùi Minh Hiếu và 25110205 Phạm Minh Hoàng
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 
