@@ -20,8 +20,8 @@
 | A5. Test đầu-cuối trên AWS thật bằng curl (tạo, xem, sửa, xóa, tìm kiếm, userId khác, mã lỗi, CORS), đọc CloudWatch Logs; báo kết quả và lỗi cho B để B sửa code | 2 | Done |
 | A6. Test presigned URL (PUT tệp lên S3, tải xuống, từ chối tên tệp không hợp lệ) | 1 | Done |
 | A7. Chụp minh chứng (có Account ID, Region, giờ), cập nhật `infra/README.md`, viết `evidence/week2/README.md` | 1 | Done |
-| Buổi đọc code chéo với B | 1 | Done |
-| Tổng | 11 | |
+| Buổi đọc code chéo với B | 2 | Done |
+| Tổng | 12 | |
 
 Sản phẩm bàn giao: 3 hàm Lambda, trigger S3, CORS bucket và HTTP API chạy trên AWS; thư mục `evidence/week2/` cùng ảnh trong `evidence/image/`; `infra/README.md` đã cập nhật; phần worklog này.
 
@@ -29,14 +29,14 @@ Sản phẩm bàn giao: 3 hàm Lambda, trigger S3, CORS bucket và HTTP API ch�
 
 | Công việc | Giờ | Trạng thái |
 |---|---:|---|
-| B1. Chuẩn bị môi trường: chép code vào repo, cài `pytest`, `boto3`, `moto`, chạy pytest, đọc `docs/api-spec.md` và `tokenizer.py` | 1 | Done |
+| B1. Chuẩn bị môi trường: chép code vào repo, cài `pytest`, `boto3`, `moto`, chạy pytest, đọc `docs/api-spec.md` và `tokenizer.py` | 3 | Done |
 | B2. Cài đặt `common.py`, `notes_api.py` (CRUD, presigned URL đính kèm), thêm test các trường hợp lỗi (thiếu trường, `noteId` không tồn tại, `userId` không khớp) | 2 | Done |
 | B3. Cài đặt `scoring.py` (TF-IDF, IDF = `log(1 + N/df)`), `search_api.py` (bắt buộc `userId`), thêm test TF-IDF | 1.5 | Done |
 | B4. Cài đặt `indexer.py`, `index_store.py`, `tokenizer.py` (lập chỉ mục tiêu đề + nội dung, xóa token cũ qua `NoteIdIndex`), test dữ liệu tiếng Việt có dấu | 1.5 | Done |
 | B5. Cài đặt frontend `index.html`, chạy local, thử với API thật do A gửi, báo lỗi cho A | 2 | Done |
 | B6. Cập nhật `docs/api-spec.md`, `docs/architecture.md`, `docs/data-model.md`, worklog tuần 2, khai báo AI | 1 | Done |
-| Buổi đọc code chéo với A | 1 | Done |
-| Tổng | 10 | |
+| Buổi đọc code chéo với A | 2 | Done |
+| Tổng | 13 | |
 
 
 Sản phẩm bàn giao: mã nguồn trong `backend/` và `frontend/`, bộ test pytest (11 test pass trên máy, ảnh `w2-17`), tài liệu `docs/` đã cập nhật, phần worklog này.
