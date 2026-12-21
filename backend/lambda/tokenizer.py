@@ -1,11 +1,32 @@
+"""Tách từ cho chỉ mục và truy vấn (dùng chung để hai bên luôn khớp nhau)."""
 import re
+import unicodedata
+
+# DynamoDB giới hạn khóa phân vùng 2048 byte; từ dài bất thường (chuỗi base64, hash...)
+# không có giá trị tìm kiếm nên bỏ qua để không làm hỏng cả lần lập chỉ mục.
+MAX_TOKEN_LEN = 64
+
+_URL = re.compile(r"https?://\S+|www\.\S+")
+_MD_LINK_TARGET = re.compile(r"\]\([^)]*\)")  # phần (đường dẫn) của [chữ](đường dẫn) và ![alt](đường dẫn)
+_HTML_TAG = re.compile(r"<[^>]+>")
+
+
+def lamSach(vanBan):
+    # Chuẩn hóa Unicode về NFC: cùng một chữ "ế" có thể gõ dạng 1 ký tự (NFC) hoặc
+    # 2 ký tự "e" + dấu (NFD); \w không coi dấu rời là chữ nên bản NFD bị tách sai.
+    vanBan = unicodedata.normalize("NFC", vanBan)
+    vanBan = _MD_LINK_TARGET.sub("]", vanBan)  # bỏ đường dẫn của link/ảnh Markdown
+    vanBan = _URL.sub(" ", vanBan)             # bỏ URL trần
+    vanBan = _HTML_TAG.sub(" ", vanBan)        # bỏ thẻ HTML
+    return vanBan
+
 
 def tachTu(vanBan):
     # Chuyển chữ thường
-    vanBan = vanBan.lower()
-    # Tách từng từ bỏ dấu câu
+    vanBan = lamSach(vanBan).lower()
+    # Tách từng từ bỏ dấu câu, bỏ từ quá dài
     danhSachTu = re.findall(r"\w+", vanBan)
-    return danhSachTu
+    return [tu for tu in danhSachTu if len(tu) <= MAX_TOKEN_LEN]
 
 
 def taoBigram(danhSachTu):
