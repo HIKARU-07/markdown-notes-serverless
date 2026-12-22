@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Markdown Notes Serverless - frontend: S3 static website (bucket RIÊNG, công khai chỉ để đọc).
+  Tách khỏi backend.yaml để nếu Learner Lab chặn bucket công khai thì backend không bị ảnh hưởng.
+
+Parameters:
+  NameSuffix:
+    Type: String
+    Default: ""
+    AllowedPattern: '^(-[a-z0-9]{1,15})?$'
+
+Resources:
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub markdown-notes-web-25110197${NameSuffix}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadOfSiteFiles
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${WebBucket.Arn}/*"
+
+Outputs:
+  WebBucketName:
+    Value: !Ref WebBucket
+  WebsiteUrl:
+    Value: !GetAtt WebBucket.WebsiteURL

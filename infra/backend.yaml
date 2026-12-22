@@ -1,0 +1,545 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Markdown Notes Serverless - backend: S3, DynamoDB, 3 Lambda, HTTP API, CloudWatch (dashboard + alarm).
+  Dùng LabRole có sẵn của Learner Lab (không tạo IAM). Đổi NameSuffix để dựng thêm một môi trường song song.
+
+Parameters:
+  NameSuffix:
+    Type: String
+    Default: ""
+    AllowedPattern: '^(-[a-z0-9]{1,15})?$'
+    Description: Hậu tố tên tài nguyên. Rỗng = môi trường chính (tên giống tuần 1-2); ví dụ "-iac" = môi trường thử.
+  AllowedOrigin:
+    Type: String
+    Default: http://markdown-notes-web-25110197.s3-website-us-east-1.amazonaws.com
+    Description: Origin của trang web được phép gọi API và PUT tệp lên S3 (CORS). Không dùng dấu *.
+  DevOrigin:
+    Type: String
+    Default: http://localhost:8080
+    Description: Origin chạy thử trên máy; để trống khi nộp bản cuối nếu không cần.
+  AlarmEmail:
+    Type: String
+    Default: ""
+    Description: Email nhận cảnh báo (để trống = chỉ hiện trạng thái alarm trên Console). Phải bấm xác nhận trong email.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90]
+  ThrottleRate:
+    Type: Number
+    Default: 10
+    Description: Số request/giây tối đa của stage (bảo vệ ngân sách lab).
+  ThrottleBurst:
+    Type: Number
+    Default: 20
+
+Conditions:
+  HasDevOrigin: !Not [!Equals [!Ref DevOrigin, ""]]
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
+
+Resources:
+  # ---------------------------------------------------------------- DynamoDB
+  NotesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub MarkdownNotes${NameSuffix}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: noteId, AttributeType: S}
+        - {AttributeName: userId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: noteId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: UserIndex
+          KeySchema:
+            - {AttributeName: userId, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  IndexTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub MarkdownInvertedIndex${NameSuffix}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: token, AttributeType: S}
+        - {AttributeName: noteId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: token, KeyType: HASH}
+        - {AttributeName: noteId, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: NoteIdIndex
+          KeySchema:
+            - {AttributeName: noteId, KeyType: HASH}
+            - {AttributeName: token, KeyType: RANGE}
+          Projection: {ProjectionType: KEYS_ONLY}
+
+  # ---------------------------------------------------------------- Lambda (3 hàm, chạy bằng LabRole)
+
+  NotesLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/notes-api${NameSuffix}
+      RetentionInDays: !Ref LogRetentionDays
+
+  NotesFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: NotesLogGroup
+    Properties:
+      FunctionName: !Sub notes-api${NameSuffix}
+      Description: "CRUD ghi chú và presigned URL tệp đính kèm"
+      Runtime: python3.12
+      Handler: notes_api.handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 15
+      MemorySize: 256
+      Code: ../backend/lambda
+      Environment:
+        Variables:
+          BUCKET: !Sub markdown-notes-serverless-25110197${NameSuffix}
+          NOTES_TABLE: !Ref NotesTable
+          INDEX_TABLE: !Ref IndexTable
+
+  SearchLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/search-api${NameSuffix}
+      RetentionInDays: !Ref LogRetentionDays
+
+  SearchFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: SearchLogGroup
+    Properties:
+      FunctionName: !Sub search-api${NameSuffix}
+      Description: "Tìm kiếm xếp hạng TF-IDF"
+      Runtime: python3.12
+      Handler: search_api.handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 15
+      MemorySize: 256
+      Code: ../backend/lambda
+      Environment:
+        Variables:
+          BUCKET: !Sub markdown-notes-serverless-25110197${NameSuffix}
+          NOTES_TABLE: !Ref NotesTable
+          INDEX_TABLE: !Ref IndexTable
+
+  IndexerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/indexer${NameSuffix}
+      RetentionInDays: !Ref LogRetentionDays
+
+  IndexerFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: IndexerLogGroup
+    Properties:
+      FunctionName: !Sub indexer${NameSuffix}
+      Description: "Lập chỉ mục ngược khi S3 lưu notes/*.md"
+      Runtime: python3.12
+      Handler: indexer.handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 120
+      MemorySize: 512
+      Code: ../backend/lambda
+      Environment:
+        Variables:
+          BUCKET: !Sub markdown-notes-serverless-25110197${NameSuffix}
+          NOTES_TABLE: !Ref NotesTable
+          INDEX_TABLE: !Ref IndexTable
+
+  # S3 được phép gọi indexer. SourceArn viết thẳng bằng chuỗi (không Ref bucket) để tránh phụ thuộc vòng.
+  IndexerInvokeFromS3:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref IndexerFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub arn:aws:s3:::markdown-notes-serverless-25110197${NameSuffix}
+
+  # ---------------------------------------------------------------- S3 (dữ liệu: riêng tư)
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: IndexerInvokeFromS3
+    Properties:
+      BucketName: !Sub markdown-notes-serverless-25110197${NameSuffix}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: !If [HasDevOrigin, [!Ref AllowedOrigin, !Ref DevOrigin], [!Ref AllowedOrigin]]
+            AllowedMethods: [PUT, GET]
+            AllowedHeaders: [content-type]
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: abort-incomplete-multipart
+            Status: Enabled
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt IndexerFunction.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: notes/}
+                  - {Name: suffix, Value: .md}
+
+  # ---------------------------------------------------------------- API Gateway (HTTP API)
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub markdown-notes-api${NameSuffix}
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: !If [HasDevOrigin, [!Ref AllowedOrigin, !Ref DevOrigin], [!Ref AllowedOrigin]]
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  NotesIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt NotesFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  SearchIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt SearchFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  RoutePostNotes:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "POST /notes"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteGetNotes:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "GET /notes"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteGetNote:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "GET /notes/{noteId}"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RoutePutNote:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "PUT /notes/{noteId}"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteDeleteNote:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "DELETE /notes/{noteId}"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteListAttachments:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "GET /notes/{noteId}/attachments"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RoutePostAttachment:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "POST /notes/{noteId}/attachments"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteGetAttachment:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "GET /notes/{noteId}/attachments/{fileName}"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteDeleteAttachment:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "DELETE /notes/{noteId}/attachments/{fileName}"
+      Target: !Sub integrations/${NotesIntegration}
+
+  RouteGetSearch:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "GET /search"
+      Target: !Sub integrations/${SearchIntegration}
+
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ThrottleRate
+        ThrottlingBurstLimit: !Ref ThrottleBurst
+
+  ApiInvokeNotes:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref NotesFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*
+
+  ApiInvokeSearch:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SearchFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*
+
+  # ---------------------------------------------------------------- CloudWatch
+  # Lỗi đã bị bắt (trả 500) không làm tăng Lambda "Errors", nên đếm riêng bằng metric filter trên log.
+  NotesErrorFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref NotesLogGroup
+      FilterPattern: '{ $.level = "ERROR" }'
+      MetricTransformations:
+        - MetricNamespace: MarkdownNotes
+          MetricName: !Sub AppErrors${NameSuffix}
+          MetricValue: "1"
+
+  SearchErrorFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref SearchLogGroup
+      FilterPattern: '{ $.level = "ERROR" }'
+      MetricTransformations:
+        - MetricNamespace: MarkdownNotes
+          MetricName: !Sub AppErrors${NameSuffix}
+          MetricValue: "1"
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      TopicName: !Sub markdown-notes-alarms${NameSuffix}
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlarmEmail
+
+  AlarmNotesErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub notes-api-errors${NameSuffix}
+      AlarmDescription: "notes-api có lỗi chưa được xử lý (Lambda Errors >= 1 trong 5 phút)"
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref NotesFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmSearchErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub search-api-errors${NameSuffix}
+      AlarmDescription: "search-api có lỗi chưa được xử lý (Lambda Errors >= 1 trong 5 phút)"
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SearchFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmIndexerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub indexer-errors${NameSuffix}
+      AlarmDescription: "indexer có lỗi chưa được xử lý (Lambda Errors >= 1 trong 5 phút)"
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref IndexerFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmNotesDuration:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub notes-api-duration-p95${NameSuffix}
+      AlarmDescription: "notes-api chạy chậm: p95 Duration vượt ngưỡng (ms), gần timeout"
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref NotesFunction
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 10000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmSearchDuration:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub search-api-duration-p95${NameSuffix}
+      AlarmDescription: "search-api chạy chậm: p95 Duration vượt ngưỡng (ms), gần timeout"
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SearchFunction
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 10000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmIndexerDuration:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub indexer-duration-p95${NameSuffix}
+      AlarmDescription: "indexer chạy chậm: p95 Duration vượt ngưỡng (ms), gần timeout"
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref IndexerFunction
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 90000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmApi5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub api-5xx${NameSuffix}
+      AlarmDescription: "API Gateway trả mã 5xx"
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmApiLatency:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub api-latency-p95${NameSuffix}
+      AlarmDescription: "p95 Latency của API vượt 3 giây"
+      Namespace: AWS/ApiGateway
+      MetricName: Latency
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  AlarmAppErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub app-errors${NameSuffix}
+      AlarmDescription: "Có dòng log level=ERROR từ notes-api hoặc search-api (lỗi đã bị bắt và trả 500)"
+      Namespace: MarkdownNotes
+      MetricName: !Sub AppErrors${NameSuffix}
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub MarkdownNotes${NameSuffix}
+      DashboardBody: !Sub |
+        {"widgets": [
+          {"type": "metric", "x": 0, "y": 0, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "Lambda - Invocations", "period": 60, "metrics": [["AWS/Lambda", "Invocations", "FunctionName", "${NotesFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Invocations", "FunctionName", "${SearchFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Invocations", "FunctionName", "${IndexerFunction}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 8, "y": 0, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "Lambda - Errors (indexer báo lỗi thật; notes/search xem AppErrors)", "period": 60, "metrics": [["AWS/Lambda", "Errors", "FunctionName", "${NotesFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Errors", "FunctionName", "${SearchFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Errors", "FunctionName", "${IndexerFunction}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 16, "y": 0, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "Lambda - Throttles", "period": 60, "metrics": [["AWS/Lambda", "Throttles", "FunctionName", "${NotesFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Throttles", "FunctionName", "${SearchFunction}", {"stat": "Sum"}], ["AWS/Lambda", "Throttles", "FunctionName", "${IndexerFunction}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 0, "y": 6, "width": 12, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "Lambda - Duration p95 (ms)", "period": 60, "metrics": [["AWS/Lambda", "Duration", "FunctionName", "${NotesFunction}", {"stat": "p95"}], ["AWS/Lambda", "Duration", "FunctionName", "${SearchFunction}", {"stat": "p95"}], ["AWS/Lambda", "Duration", "FunctionName", "${IndexerFunction}", {"stat": "p95"}]]}},
+          {"type": "metric", "x": 12, "y": 6, "width": 12, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "Lỗi ứng dụng (log level=ERROR)", "period": 60, "metrics": [["MarkdownNotes", "AppErrors${NameSuffix}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 0, "y": 12, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "API Gateway - Count", "period": 60, "metrics": [["AWS/ApiGateway", "Count", "ApiId", "${HttpApi}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 8, "y": 12, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "API Gateway - 4xx và 5xx", "period": 60, "metrics": [["AWS/ApiGateway", "4xx", "ApiId", "${HttpApi}", {"stat": "Sum"}], ["AWS/ApiGateway", "5xx", "ApiId", "${HttpApi}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 16, "y": 12, "width": 8, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "API Gateway - Latency (ms)", "period": 60, "metrics": [["AWS/ApiGateway", "Latency", "ApiId", "${HttpApi}", {"stat": "p95"}], ["AWS/ApiGateway", "IntegrationLatency", "ApiId", "${HttpApi}", {"stat": "p95"}]]}},
+          {"type": "metric", "x": 0, "y": 18, "width": 12, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "DynamoDB - Read/Write capacity đã dùng", "period": 60, "metrics": [["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${NotesTable}", {"stat": "Sum"}], ["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${NotesTable}", {"stat": "Sum"}], ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${IndexTable}", {"stat": "Sum"}], ["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${IndexTable}", {"stat": "Sum"}]]}},
+          {"type": "metric", "x": 12, "y": 18, "width": 12, "height": 6, "properties": {"region": "${AWS::Region}", "view": "timeSeries", "stacked": false, "title": "DynamoDB - ThrottledRequests", "period": 60, "metrics": [["AWS/DynamoDB", "ThrottledRequests", "TableName", "${NotesTable}", {"stat": "Sum"}], ["AWS/DynamoDB", "ThrottledRequests", "TableName", "${IndexTable}", {"stat": "Sum"}]]}},
+          {"type": "log", "x": 0, "y": 24, "width": 24, "height": 6, "properties": {"region": "${AWS::Region}", "view": "table", "title": "notes-api - p95 thời gian xử lý theo route (log)", "query": "SOURCE '${NotesLogGroup}' | filter level = 'INFO' | stats count(*) as soLan, pct(ms, 95) as p95_ms, avg(ms) as tb_ms by route | sort soLan desc"}}
+        ]}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  DataBucketName:
+    Value: !Ref DataBucket
+  NotesTableName:
+    Value: !Ref NotesTable
+  IndexTableName:
+    Value: !Ref IndexTable
+  NotesFunctionName:
+    Value: !Ref NotesFunction
+  SearchFunctionName:
+    Value: !Ref SearchFunction
+  IndexerFunctionName:
+    Value: !Ref IndexerFunction
+  DashboardUrl:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${Dashboard}
