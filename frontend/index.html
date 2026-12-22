@@ -30,6 +30,13 @@
   #msg { color:var(--muted); min-height:1.5em; }
   #msg.error { color:var(--warn); }
   .empty { color:var(--muted); padding:8px 4px; }
+  #preview { border:1px solid var(--line); border-radius:6px; padding:8px 14px; min-height:260px; margin-bottom:8px; overflow:auto; }
+  #preview img { max-width:100%; }
+  #preview pre { background:rgba(127,127,127,.12); padding:8px; border-radius:6px; overflow:auto; }
+  #files li { display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); padding:4px 0; }
+  #files .name { flex:1; word-break:break-all; }
+  #files button { width:auto; padding:3px 10px; border:1px solid var(--accent); border-radius:6px; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -50,12 +57,15 @@
     <input id="title">
     <label for="content">Nội dung Markdown</label>
     <textarea id="content"></textarea>
+    <div id="preview" hidden></div>
     <div class="row">
       <button id="save">Lưu ghi chú</button>
+      <button id="toggle" class="plain" aria-pressed="false">Xem trước</button>
       <button id="new" class="plain">Ghi chú mới</button>
       <button id="del" class="danger">Xóa ghi chú</button>
     </div>
     <h2>Tệp đính kèm</h2>
+    <ul id="files"></ul>
     <div class="row">
       <input id="file" type="file" style="width:auto">
       <button id="up" class="plain">Tải lên</button>
@@ -63,20 +73,26 @@
     <p id="msg" role="status"></p>
   </section>
 </main>
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="config.js" onerror="void 0"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let current = null; // noteId đang mở, null = ghi chú mới
 
-$("api").value = localStorage.getItem("api") || "";
+$("api").value = (window.APP_CONFIG && window.APP_CONFIG.apiUrl) || localStorage.getItem("api") || "";
+$("uid").value = localStorage.getItem("uid") || $("uid").value;
 
 function say(text, isError) { const m = $("msg"); m.textContent = text; m.className = isError ? "error" : ""; }
 const userId = () => $("uid").value.trim();
+const q = () => "?userId=" + encodeURIComponent(userId());  // mọi route theo noteId đều cần userId (chủ ghi chú)
 const enc = encodeURIComponent;
 
 async function call(method, path, body) {
   const base = $("api").value.trim().replace(/\/$/, "");
   if (!base) throw new Error("Hãy nhập địa chỉ API trước.");
   localStorage.setItem("api", base);
+  localStorage.setItem("uid", userId());
   const res = await fetch(base + path, {
     method,
     headers: body ? { "Content-Type": "application/json" } : {},
@@ -110,31 +126,73 @@ async function refresh() {
 }
 
 async function openNote(id) {
-  const n = await call("GET", "/notes/" + enc(id));
+  const n = await call("GET", "/notes/" + enc(id) + q());
   current = id; $("title").value = n.title; $("content").value = n.content;
-  say("Đang mở ghi chú " + id); await refresh();
+  say("Đang mở ghi chú " + id); renderPreview(); await Promise.all([refresh(), loadFiles()]);
+}
+
+DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+  if (node.tagName === "A") { node.setAttribute("target", "_blank"); node.setAttribute("rel", "noopener noreferrer"); }
+});
+function renderPreview() {
+  // Markdown -> HTML rồi LÀM SẠCH bằng DOMPurify trước khi chèn (chống XSS từ nội dung ghi chú)
+  $("preview").innerHTML = DOMPurify.sanitize(marked.parse($("content").value || ""));
+}
+$("toggle").onclick = () => {
+  const show = $("preview").hidden;
+  if (show) renderPreview();
+  $("preview").hidden = !show; $("content").hidden = show;
+  $("toggle").textContent = show ? "Chỉnh sửa" : "Xem trước";
+  $("toggle").setAttribute("aria-pressed", String(show));
+};
+
+async function loadFiles() {
+  const ul = $("files"); ul.replaceChildren();
+  if (!current) return;
+  const r = await call("GET", "/notes/" + enc(current) + "/attachments" + q());
+  if (!r.attachments.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "Chưa có tệp đính kèm."; ul.append(li); return; }
+  for (const f of r.attachments) {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.className = "name"; name.textContent = f.fileName + " (" + f.size + " byte)";
+    const dl = document.createElement("button"); dl.className = "plain"; dl.textContent = "Tải về";
+    dl.onclick = () => run(async () => {
+      const d = await call("GET", "/notes/" + enc(current) + "/attachments/" + enc(f.fileName) + q());
+      window.open(d.downloadUrl, "_blank", "noopener");
+    });
+    const rm = document.createElement("button"); rm.className = "danger"; rm.textContent = "Xóa";
+    rm.onclick = () => run(async () => {
+      if (!confirm("Xóa tệp " + f.fileName + "?")) return;
+      await call("DELETE", "/notes/" + enc(current) + "/attachments/" + enc(f.fileName) + q());
+      say("Đã xóa tệp " + f.fileName); await loadFiles();
+    });
+    li.append(name, dl, rm); ul.append(li);
+  }
 }
 
 async function run(fn) { try { await fn(); } catch (e) { say(e.message, true); } }
 
 $("save").onclick = () => run(async () => {
   const body = { title: $("title").value, content: $("content").value };
-  if (current) await call("PUT", "/notes/" + enc(current), body);
+  if (current) await call("PUT", "/notes/" + enc(current) + q(), body);
   else current = (await call("POST", "/notes", { ...body, userId: userId() })).noteId;
   say("Đã lưu. Chỉ mục tìm kiếm cập nhật sau vài giây."); await refresh();
 });
-$("new").onclick = () => { current = null; $("title").value = ""; $("content").value = ""; say("Ghi chú mới."); };
+$("new").onclick = () => run(async () => {
+  current = null; $("title").value = ""; $("content").value = ""; say("Ghi chú mới.");
+  if (!$("preview").hidden) $("toggle").click();
+  await loadFiles();
+});
 $("del").onclick = () => run(async () => {
   if (!current) throw new Error("Chưa mở ghi chú nào để xóa.");
   if (!confirm("Xóa ghi chú này cùng các tệp đính kèm?")) return;
-  await call("DELETE", "/notes/" + enc(current));
-  current = null; $("title").value = ""; $("content").value = ""; say("Đã xóa ghi chú."); await refresh();
+  await call("DELETE", "/notes/" + enc(current) + q());
+  current = null; $("title").value = ""; $("content").value = ""; say("Đã xóa ghi chú."); await Promise.all([refresh(), loadFiles()]);
 });
 $("search").onclick = () => run(async () => {
-  const q = $("q").value.trim();
-  if (!q) return refresh();
-  const r = await call("GET", "/search?q=" + enc(q) + "&userId=" + enc(userId()));
-  $("listTitle").textContent = "Kết quả cho “" + q + "”";
+  const text = $("q").value.trim();
+  if (!text) return refresh();
+  const r = await call("GET", "/search?q=" + enc(text) + "&userId=" + enc(userId()));
+  $("listTitle").textContent = "Kết quả cho “" + text + "”";
   render(r.results, "Không có ghi chú nào khớp.");
 });
 $("up").onclick = () => run(async () => {
@@ -142,10 +200,10 @@ $("up").onclick = () => run(async () => {
   if (!current) throw new Error("Hãy lưu hoặc mở một ghi chú trước khi đính kèm tệp.");
   if (!f) throw new Error("Chưa chọn tệp.");
   const type = f.type || "application/octet-stream";
-  const r = await call("POST", "/notes/" + enc(current) + "/attachments", { fileName: f.name, contentType: type });
+  const r = await call("POST", "/notes/" + enc(current) + "/attachments" + q(), { fileName: f.name, contentType: type, size: f.size });
   const put = await fetch(r.uploadUrl, { method: "PUT", headers: { "Content-Type": type }, body: f });
   if (!put.ok) throw new Error("Tải lên S3 thất bại (" + put.status + ").");
-  say("Đã đính kèm " + f.name);
+  say("Đã đính kèm " + f.name); $("file").value = ""; await loadFiles();
 });
 </script>
 </body>

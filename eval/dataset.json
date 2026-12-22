@@ -1,0 +1,119 @@
+{
+ "notes": {
+  "n01": {
+   "title": "Giới thiệu AWS Lambda",
+   "content": "AWS Lambda là dịch vụ điện toán không máy chủ, chạy mã khi có sự kiện. Bạn chỉ trả tiền theo thời gian chạy."
+  },
+  "n02": {
+   "title": "Amazon S3 lưu trữ đối tượng",
+   "content": "Amazon S3 là dịch vụ lưu trữ đối tượng, bền vững và mở rộng gần như không giới hạn. Mỗi tệp được lưu trong một bucket."
+  },
+  "n03": {
+   "title": "DynamoDB cơ sở dữ liệu NoSQL",
+   "content": "DynamoDB là cơ sở dữ liệu NoSQL dạng khóa giá trị, độ trễ thấp. Khóa phân vùng quyết định dữ liệu nằm ở đâu."
+  },
+  "n04": {
+   "title": "API Gateway cổng giao tiếp",
+   "content": "API Gateway nhận yêu cầu HTTP từ trình duyệt rồi chuyển đến Lambda. Có thể giới hạn tốc độ gọi để bảo vệ hệ thống."
+  },
+  "n05": {
+   "title": "Chỉ mục ngược và TF-IDF",
+   "content": "Chỉ mục ngược lưu mỗi từ khóa cùng danh sách ghi chú chứa nó. TF-IDF xếp hạng kết quả theo độ hiếm của từ."
+  },
+  "n06": {
+   "title": "CloudWatch giám sát",
+   "content": "CloudWatch thu thập nhật ký và số liệu từ Lambda. Có thể đặt cảnh báo khi số lỗi tăng cao."
+  },
+  "n07": {
+   "title": "Điện toán đám mây là gì",
+   "content": "Điện toán đám mây cung cấp tài nguyên máy tính qua Internet và tính phí theo mức sử dụng."
+  },
+  "n08": {
+   "title": "EC2 máy chủ ảo",
+   "content": "Amazon EC2 cho thuê máy chủ ảo với nhiều cấu hình CPU và bộ nhớ khác nhau."
+  },
+  "n09": {
+   "title": "Bảo mật với IAM",
+   "content": "IAM quản lý quyền truy cập. Nguyên tắc đặc quyền tối thiểu giúp giảm rủi ro khi lộ khóa."
+  },
+  "n10": {
+   "title": "Tối ưu chi phí",
+   "content": "Tắt tài nguyên không dùng, đặt ngân sách và chọn dịch vụ tính phí theo lượng dùng để giảm hóa đơn."
+  }
+ },
+ "queries": [
+  {
+   "q": "dịch vụ không máy chủ chạy theo sự kiện",
+   "relevant": [
+    "n01"
+   ]
+  },
+  {
+   "q": "lưu trữ tệp",
+   "relevant": [
+    "n02"
+   ]
+  },
+  {
+   "q": "co so du lieu khoa phan vung",
+   "relevant": [
+    "n03"
+   ]
+  },
+  {
+   "q": "xếp hạng kết quả tìm kiếm",
+   "relevant": [
+    "n05"
+   ]
+  },
+  {
+   "q": "cảnh báo lỗi",
+   "relevant": [
+    "n06"
+   ]
+  },
+  {
+   "q": "thuê máy tính ảo",
+   "relevant": [
+    "n08"
+   ]
+  },
+  {
+   "q": "giảm hóa đơn",
+   "relevant": [
+    "n10"
+   ]
+  },
+  {
+   "q": "quyền truy cập",
+   "relevant": [
+    "n09"
+   ]
+  },
+  {
+   "q": "tính phí theo mức dùng",
+   "relevant": [
+    "n07",
+    "n10"
+   ]
+  },
+  {
+   "q": "giới hạn tốc độ",
+   "relevant": [
+    "n04"
+   ]
+  },
+  {
+   "q": "nơi để file",
+   "relevant": [
+    "n02"
+   ]
+  },
+  {
+   "q": "máy ảo",
+   "relevant": [
+    "n08"
+   ]
+  }
+ ]
+}

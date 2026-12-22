@@ -1,6 +1,8 @@
 """Hàm dùng chung cho cả 3 Lambda (notes-api, search-api, indexer)."""
+import functools
 import json
 import os
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -71,3 +73,31 @@ def parse_body(event):
     except json.JSONDecodeError:
         return None
     return data if isinstance(data, dict) else None
+
+
+def log(**fields):
+    """Ghi một dòng log dạng JSON (CloudWatch Logs Insights và metric filter đọc được)."""
+    print(json.dumps(fields, ensure_ascii=False, default=str))
+
+
+def api_handler(name):
+    """Bọc handler của API: đo thời gian, ghi log, và biến mọi lỗi bất ngờ thành HTTP 500.
+
+    Lưu ý: vì lỗi bị bắt và trả 500 nên chỉ số Lambda 'Errors' KHÔNG tăng; cảnh báo lỗi của
+    notes-api/search-api phải dựa vào dòng log level=ERROR (metric filter) và số 5xx của API.
+    """
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(event, context):
+            t0 = time.perf_counter()
+            route = event.get("routeKey", "?")
+            try:
+                res = fn(event, context)
+            except Exception as e:
+                log(level="ERROR", fn=name, route=route, error=type(e).__name__, detail=str(e)[:300])
+                res = error(500, "Lỗi máy chủ")
+            log(level="INFO", fn=name, route=route, status=res.get("statusCode"),
+                ms=round((time.perf_counter() - t0) * 1000))
+            return res
+        return wrapper
+    return deco
