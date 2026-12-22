@@ -224,3 +224,5 @@ __marimo__/
 
 .pytest_cache/
 __pycache__/
+
+frontend/config.js
