@@ -41,11 +41,15 @@ markdown-notes-serverless/
 ├── README.md
 ├── docs/
 ├── evidence/
-│   └── week1/
+│   ├── week1/
+│   ├── week2/
+│   └── week3/
 ├── worklog/
 ├── infra/
 ├── backend/
-└── frontend/
+├── frontend/
+├── eval/
+└── scripts/
 ```
 
 ## 6. Development Roadmap
@@ -85,6 +89,8 @@ markdown-notes-serverless/
 - [API Specification](docs/api-spec.md)
 - [Week 1 Worklog](worklog/week1.md)
 - [Week 1 Evidence](evidence/week1/README.md)
+- [Week 2 Worklog](worklog/week2.md) · [Evidence](evidence/week2/README.md)
+- [Week 3 Worklog](worklog/week3.md) · [Evidence](evidence/week3/README.md)
 
 ## 9. Lộ trình phát triển thành đề tài lớn
 
@@ -101,4 +107,4 @@ Ràng buộc khi phát triển tiếp: giữ nguyên giới hạn AWS Learner La
 AI tools (ChatGPT, Claude, Amazon Q Developer...) được dùng để tham khảo, sinh code và debug.
 Mọi tài nguyên phải được triển khai và chạy thật trên AWS Learner Lab.
 Phần nào có AI hỗ trợ sẽ được ghi rõ trong worklog từng tuần.
-Nhóm phải giải trình được mọi cấu hình/đoạn code khi bảo vệ.
+Nhóm em phải giải trình được mọi cấu hình/đoạn code khi bảo vệ.
