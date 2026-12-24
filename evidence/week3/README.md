@@ -25,7 +25,7 @@
 | w3-19 | Phân quyền 403/400 | — | Chưa |
 | w3-20 | Dung lượng 403, throttle 429 | — | Chưa |
 | w3-21 | Website trên S3 | — | Chưa |
-| w3-22 | Benchmark /search | — | Chưa |
+| w3-22 | Benchmark /search (throttle nâng tạm 100/200 khi đo) | [w3-22.png](../image/w3-22.png) | Done |
 | w3-23 | Ghi chú 200.000 ký tự | — | Chưa |
 | w3-24 | Cutover môi trường chính | — | Chưa |
 | w3-25 | Ngân sách cuối tuần | — | Chưa |
