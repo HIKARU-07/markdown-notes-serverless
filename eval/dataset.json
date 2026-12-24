@@ -39,6 +39,86 @@
   "n10": {
    "title": "Tối ưu chi phí",
    "content": "Tắt tài nguyên không dùng, đặt ngân sách và chọn dịch vụ tính phí theo lượng dùng để giảm hóa đơn."
+  },
+  "n11": {
+   "title": "VPC mạng riêng ảo",
+   "content": "VPC là mạng riêng ảo trên AWS, chia thành các subnet công khai và riêng tư. Em chưa cần VPC vì ứng dụng của em chạy serverless."
+  },
+  "n12": {
+   "title": "NAT Gateway và chi phí ẩn",
+   "content": "NAT Gateway giúp máy trong subnet riêng tư ra Internet. Nó tính tiền theo giờ kể cả khi không dùng nên rất dễ tốn ngân sách."
+  },
+  "n13": {
+   "title": "Presigned URL",
+   "content": "Presigned URL là đường dẫn có chữ ký, cho phép tải tệp lên hoặc xuống S3 trong thời gian ngắn mà bucket vẫn đóng."
+  },
+  "n14": {
+   "title": "CORS trên trình duyệt",
+   "content": "CORS quy định trang web từ nguồn nào được gọi API. Trình duyệt sẽ chặn nếu máy chủ không trả đúng header."
+  },
+  "n15": {
+   "title": "CloudFormation và hạ tầng dạng mã",
+   "content": "CloudFormation dựng tài nguyên từ file template. Xóa đi dựng lại vẫn ra cấu hình giống nhau, không phải bấm tay trên Console."
+  },
+  "n16": {
+   "title": "Khởi động lạnh của Lambda",
+   "content": "Lần gọi đầu sau một thời gian nghỉ, Lambda phải chuẩn bị môi trường nên phản hồi chậm hơn. Đó gọi là cold start."
+  },
+  "n17": {
+   "title": "Chỉ mục phụ GSI",
+   "content": "GSI cho phép truy vấn DynamoDB theo thuộc tính khác khóa chính. Em dùng nó để tìm mọi từ khóa của một ghi chú."
+  },
+  "n18": {
+   "title": "Giao dịch DynamoDB",
+   "content": "Giao dịch ghi nhiều bản ghi cùng lúc, hoặc tất cả thành công hoặc không có gì thay đổi. Nhờ vậy bộ đếm ghi chú không bị lệch."
+  },
+  "n19": {
+   "title": "Tách từ tiếng Việt",
+   "content": "Tiếng Việt có nhiều từ ghép nên tách theo khoảng trắng là chưa đủ. Em ghép thêm hai từ liền nhau thành bigram."
+  },
+  "n20": {
+   "title": "Unicode dựng sẵn và tổ hợp",
+   "content": "Cùng một chữ có dấu có thể được mã hóa theo dạng NFC hoặc NFD. Cần chuẩn hóa trước khi so khớp, nếu không sẽ tìm không ra."
+  },
+  "n21": {
+   "title": "Sự kiện S3 gọi Lambda",
+   "content": "Khi có tệp mới, S3 phát thông báo để Lambda tự chạy. Việc lập chỉ mục vì thế diễn ra bất đồng bộ sau khi lưu."
+  },
+  "n22": {
+   "title": "Mã trạng thái HTTP",
+   "content": "200 là thành công, 400 là dữ liệu gửi sai, 403 là không có quyền, 404 là không tìm thấy, 500 là lỗi máy chủ."
+  },
+  "n23": {
+   "title": "Mã hóa dữ liệu khi lưu",
+   "content": "SSE-S3 tự mã hóa tệp trong bucket. DynamoDB cũng mã hóa dữ liệu mặc định, em không phải tự quản lý khóa."
+  },
+  "n24": {
+   "title": "Chặn truy cập công khai",
+   "content": "Block Public Access ngăn bucket bị mở cho mọi người trên Internet. Bucket chứa ghi chú luôn phải bật đủ bốn tùy chọn."
+  },
+  "n25": {
+   "title": "Kiểm thử với moto",
+   "content": "moto giả lập các dịch vụ AWS ngay trên máy, nhờ đó em chạy pytest được mà không cần tài khoản và không tốn tiền."
+  },
+  "n26": {
+   "title": "Làm việc nhóm với Git",
+   "content": "Mỗi người tạo nhánh riêng, commit nhỏ và rõ nghĩa, mở pull request để bạn cùng nhóm xem trước khi gộp vào main."
+  },
+  "n27": {
+   "title": "Markdown cơ bản",
+   "content": "Dấu thăng tạo tiêu đề, dấu sao in đậm hoặc in nghiêng, ba dấu huyền bao quanh một khối mã."
+  },
+  "n28": {
+   "title": "Chống chèn mã độc XSS",
+   "content": "Nội dung người dùng nhập có thể chứa script nguy hiểm. Trước khi hiển thị, em làm sạch HTML bằng DOMPurify."
+  },
+  "n29": {
+   "title": "Ngân sách Learner Lab",
+   "content": "Learner Lab cấp một khoản tiền giới hạn và phiên làm việc có thời hạn. Hết tiền là mất tài nguyên nên em kiểm tra số dư mỗi buổi."
+  },
+  "n30": {
+   "title": "Tìm kiếm ngữ nghĩa",
+   "content": "Embedding biến câu thành vector số. Hai câu gần nghĩa sẽ có vector gần nhau dù dùng từ khác nhau, hướng này dùng pgvector."
   }
  },
  "queries": [
@@ -113,6 +193,133 @@
    "q": "máy ảo",
    "relevant": [
     "n08"
+   ]
+  },
+  {
+   "q": "mạng riêng ảo subnet",
+   "relevant": [
+    "n11"
+   ]
+  },
+  {
+   "q": "khởi động lạnh",
+   "relevant": [
+    "n16"
+   ]
+  },
+  {
+   "q": "giao dịch ghi nhiều bản ghi",
+   "relevant": [
+    "n18"
+   ]
+  },
+  {
+   "q": "chèn mã độc script",
+   "relevant": [
+    "n28"
+   ]
+  },
+  {
+   "q": "tach tu tieng viet",
+   "relevant": [
+    "n19"
+   ]
+  },
+  {
+   "q": "ma hoa du lieu khi luu",
+   "relevant": [
+    "n23"
+   ]
+  },
+  {
+   "q": "ngan sach learner lab",
+   "relevant": [
+    "n29"
+   ]
+  },
+  {
+   "q": "tim kiem ngu nghia",
+   "relevant": [
+    "n30"
+   ]
+  },
+  {
+   "q": "chan truy cap cong khai",
+   "relevant": [
+    "n24"
+   ]
+  },
+  {
+   "q": "su kien s3 goi lambda",
+   "relevant": [
+    "n21"
+   ]
+  },
+  {
+   "q": "gọi lần đầu bị chậm",
+   "relevant": [
+    "n16"
+   ]
+  },
+  {
+   "q": "dựng hạ tầng tự động bằng template",
+   "relevant": [
+    "n15"
+   ]
+  },
+  {
+   "q": "trang web khác không gọi được API",
+   "relevant": [
+    "n14"
+   ]
+  },
+  {
+   "q": "chia sẻ tệp tạm thời an toàn",
+   "relevant": [
+    "n13"
+   ]
+  },
+  {
+   "q": "thử code không cần tài khoản AWS",
+   "relevant": [
+    "n25"
+   ]
+  },
+  {
+   "q": "viết chữ in đậm",
+   "relevant": [
+    "n27"
+   ]
+  },
+  {
+   "q": "bảo mật bucket S3",
+   "relevant": [
+    "n23",
+    "n24",
+    "n13"
+   ]
+  },
+  {
+   "q": "tiết kiệm tiền khi dùng AWS",
+   "relevant": [
+    "n10",
+    "n12",
+    "n29"
+   ]
+  },
+  {
+   "q": "lập chỉ mục tìm kiếm",
+   "relevant": [
+    "n05",
+    "n21",
+    "n19"
+   ]
+  },
+  {
+   "q": "lỗi không có quyền truy cập",
+   "relevant": [
+    "n22",
+    "n09"
    ]
   }
  ]
