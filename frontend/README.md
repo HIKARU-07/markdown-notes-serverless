@@ -1,74 +1,36 @@
 # Frontend
 
-## 1. Overview
+Giao diện của nhóm em chỉ là một trang HTML/CSS/JavaScript, không cần bước build nên mở ra sửa và chạy được ngay.
 
-Frontend là phần giao diện mà người dùng sẽ trực tiếp sử dụng khi truy cập ứng dụng Markdown Notes Application.
-
-Nhóm em dự kiến xây dựng một giao diện web đơn giản để người dùng có thể quản lý ghi chú và tìm kiếm nội dung.
-
-## 2. Planned Technology
-
-Nhóm em dự kiến sử dụng các công nghệ sau:
-
-- HTML5: Xây dựng cấu trúc giao diện.
-- CSS3: Trang trí và định dạng giao diện.
-- JavaScript: Xử lý các thao tác trên trang web.
-- Fetch API: Gửi yêu cầu và nhận dữ liệu từ Backend.
-
-## 3. Main Features
-
-Giao diện sẽ hỗ trợ các chức năng chính:
-
-- Create Notes: Tạo ghi chú mới.
-- View Notes: Xem danh sách và nội dung ghi chú.
-- Edit Notes: Chỉnh sửa ghi chú.
-- Delete Notes: Xóa ghi chú.
-- Upload Attachments: Tải tệp đính kèm lên ghi chú.
-- Search Notes: Tìm kiếm ghi chú theo từ khóa.
-- Display Search Results: Hiển thị kết quả tìm kiếm theo mức độ phù hợp.
-
-## 4. Planned Structure
-
-Nhóm em dự kiến sắp xếp các file Frontend như sau:
+## 1. Cấu trúc
 
 ```text
 frontend/
-│
 ├── index.html
-├── css/
-│   └── style.css
-│
-├── js/
-│   └── app.js
-│
-└── README.md
+├── config.example.js
+└── vendor/          # marked 18.4.0, DOMPurify 3.5.0
 ```
 
-Trong đó:
-- `index.html`: Chứa cấu trúc chính của trang web.
-- `style.css`: Định dạng giao diện.
-- `app.js`: Xử lý các chức năng và thao tác của người dùng.
+## 2. Chức năng
 
-## 5. API Integration
+Trên trang này, người dùng có thể:
 
-Frontend sẽ kết nối với Backend thông qua Amazon API Gateway.
+- Tạo, xem, sửa, xóa ghi chú; tìm kiếm có điểm TF-IDF.
+- Xem trước Markdown, làm sạch bằng DOMPurify.
+- Tải lên (tối đa 10 MB), liệt kê, tải về, xóa tệp đính kèm.
 
-Khi người dùng thực hiện các thao tác như xem danh sách ghi chú hoặc tìm kiếm, JavaScript sẽ sử dụng Fetch API để gửi yêu cầu đến Backend và nhận dữ liệu trả về để hiển thị trên giao diện.
+## 3. Chạy trên máy
 
-Ví dụ lấy danh sách ghi chú:
+Khi muốn thử nhanh trên máy, chúng em chạy:
 
-```javascript
-fetch(`${API_BASE_URL}/notes`)
-  .then(response => response.json())
-  .then(data => {
-    console.log(data);
-  });
+```bash
+cd frontend
+cp config.example.js config.js   # điền ApiUrl
+python -m http.server 8080
 ```
 
-`API_BASE_URL` là địa chỉ API Gateway và sẽ được cấu hình sau khi nhóm em triển khai API.
+Mở `http://localhost:8080` (origin này được CORS cho phép mặc định). Không commit `config.js`.
 
-## 6. Development Status
+## 4. Triển khai
 
-Hiện tại, nhóm chưa triển khai giao diện. Trong tuần 1, nhóm mới hoàn thành việc thiết kế kiến trúc và chuẩn bị hạ tầng AWS (xem `docs/architecture.md`).
-
-Giao diện sẽ được xây dựng từ tuần 2 sau khi API cơ bản hoạt động. Cách đặt giao diện web (S3 static website bằng bucket riêng hoặc cách khác) sẽ được quyết định ở tuần 2.
+Nhóm em dùng `bash infra/deploy_frontend.sh` để đưa giao diện lên bucket web và sinh `config.js`. Với môi trường thử thì thêm `SUFFIX=-iac`.
