@@ -6,7 +6,7 @@
 |---|---|---|---|
 | w3-01 | Danh tính, LabRole, ngân sách đầu buổi | [w3-01.png](../image/w3-01.png) | Thiếu ảnh ngân sách |
 | w3-02 | git log theo ngày | — | Chưa |
-| w3-03 | pytest 23 passed, cfn-lint (máy B) | — | Chưa |
+| w3-03 | pytest 23 passed, cfn-lint (máy B) | [w3-03.png](../image/w3-03.png) | Done |
 | w3-04 | validate, package, deploy -iac | [w3-04.png](../image/w3-04.png) | Done |
 | w3-05 | Stack backend-iac CREATE_COMPLETE | [w3-05.png](../image/w3-05.png) | Cần chụp lại (trùng w3-04) |
 | w3-06 | Outputs và tag | — | Chưa |
