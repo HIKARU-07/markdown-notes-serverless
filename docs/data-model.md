@@ -7,7 +7,7 @@
 - Amazon S3: lưu nội dung ghi chú dạng Markdown (`.md`) và các file đính kèm như hình ảnh, PDF.
 - Amazon DynamoDB: lưu thông tin ghi chú và chỉ mục từ khóa phục vụ tìm kiếm.
  
-Nhóm không lưu toàn bộ nội dung file vào DynamoDB mà chỉ lưu đường dẫn (`s3Key`) đến file trên S3, để tránh lưu dữ liệu lớn trong bảng dùng để truy vấn.
+Nhóm em không lưu toàn bộ nội dung file vào DynamoDB mà chỉ lưu đường dẫn (`s3Key`) đến file trên S3, để tránh lưu dữ liệu lớn trong bảng dùng để truy vấn.
  
 Các tài nguyên dưới đây đã được tạo trong tuần 1 tại region `us-east-1`, có tag `Project = MarkdownNotes`, `Owner = 25110197`. Tuần 2 đã triển khai code Lambda sử dụng các bảng này (minh chứng ở `evidence/week2/`).
  
@@ -24,7 +24,7 @@ Ví dụ ghi chú `note-47a8ab658454` có nội dung tại `notes/note-47a8ab658
  
 Cấu hình bổ sung ở tuần 2:
 - Event notification: sự kiện `s3:ObjectCreated:*`, bộ lọc prefix `notes/` và suffix `.md`, đích là Lambda `indexer`.
-- CORS: cho phép `PUT` và `GET` để trình duyệt tải tệp đính kèm trực tiếp lên S3 bằng presigned URL (`AllowedOrigins` đang là `*` để thử nghiệm, sẽ siết lại ở tuần 3).
+- CORS: cho phép `PUT` và `GET` để trình duyệt tải tệp trực tiếp bằng presigned URL. Tuần 3 chỉ cho origin của trang web và `http://localhost:8080` (cấu hình trong `infra/backend.yaml`).
 - Bucket vẫn giữ Block Public Access.
  
 ## 3. Amazon DynamoDB
