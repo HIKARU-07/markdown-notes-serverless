@@ -23,13 +23,13 @@
 
 | Công việc | Giờ | Trạng thái |
 |---|---:|---|
-| B1. Đưa bản vá backend vào repo, chạy test trên máy (23 test đạt) | __ | Done |
-| B2. Đưa template CloudFormation và script deploy vào repo, chạy `cfn-lint` | __ | Done |
-| B3. Đưa frontend mới vào repo (xem trước Markdown, tệp đính kèm) | __ | Done |
-| B4. Đưa smoke test, benchmark và dữ liệu demo vào repo | __ | Done |
-| B5. Mở rộng bộ đánh giá tiếng Việt (30 ghi chú, 32 truy vấn) | __ | Done |
-| B6. Cập nhật `docs/api-spec.md`, viết worklog và README minh chứng | __ | Done |
-| Tổng | __ | |
+| B1. Đưa bản vá backend vào repo, chạy test trên máy (23 test đạt) | 2 | Done |
+| B2. Đưa template CloudFormation và script deploy vào repo, chạy `cfn-lint` | 2.5 | Done |
+| B3. Đưa frontend mới vào repo (xem trước Markdown, tệp đính kèm) | 2 | Done |
+| B4. Đưa smoke test, benchmark và dữ liệu demo vào repo | 1.5 | Done |
+| B5. Mở rộng bộ đánh giá tiếng Việt (30 ghi chú, 32 truy vấn) | 0.5 | Done |
+| B6. Cập nhật `docs/api-spec.md`, viết worklog và README minh chứng | 2.5 | Done |
+| Tổng | 11 | |
 
 ## Kết quả tuần
 - Nhóm em chuyển cách triển khai từ script CLI sang CloudFormation. Môi trường thử `-iac` dựng được trên AWS thật ngày 23/12.
