@@ -7,23 +7,22 @@
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 - Giai đoạn: Tuần 3 - tích hợp, bảo mật, giám sát CloudWatch và IaC
-- Cách chia việc: chỉ bạn Hiếu vào được AWS Learner Lab. bạn Hoàng lo phần code, template, script, tài liệu và kiểm thử trên máy; bạn Hiếu triển khai, kiểm thử trên AWS và chụp minh chứng.
+- Cách chia việc: chỉ 25110197 vào được AWS Learner Lab. còn 25110105 lo phần code, template, script, tài liệu và kiểm thử trên máy; 25110197 triển khai, kiểm thử trên AWS và chụp minh chứng.
 
 ## Thành viên 1 - 25110197 (Trưởng nhóm) - Triển khai và kiểm thử trên AWS
 
-| Công việc | Ảnh | Giờ |
-|---|---|---:|
-| Kiểm tra môi trường, LabRole | w3-01, 18 | 0,5 |
-| Dựng môi trường `-iac` | w3-04 | 1 |
-| Smoke test trên `-iac` | w3-11 | 0,5 |
-| Dashboard, alarm, Logs Insights | w3-10 đến 15 | 2 |
-| CORS, phân quyền, giới hạn | w3-16, 17, 19, 20 | 1,5 |
-| Kiểm tra website | w3-21 | 1 |
-| Benchmark, ghi chú lớn | w3-22, 23 | 1 |
-| Cutover môi trường chính | w3-24 | 1,5 |
-| Xử lý lab bị khóa, dựng lại và chứng minh chạy lặp | w3-02, 05 đến 09, 25 | 2,5 |
-| Tổng hợp, đẩy minh chứng | | 1 |
-| **Tổng** | | **12,5** |
+| Công việc | Giờ | Trạng thái |
+|---|---:|---|
+| A1. Kiểm tra điều kiện môi trường, LabRole  | 0.5 | Done |
+| A2. Dựng môi trường thử `-iac` từ template  | 1 | Done |
+| A3. Chạy smoke test trên `-iac`, đạt 30/30  | 0.5 | Done |
+| A4. Kiểm tra dashboard, 9 alarm và Logs Insights  | 2 | Done |
+| A5. Kiểm tra CORS, phân quyền và giới hạn  | 1.5 | Done |
+| A6. Kiểm tra website trên S3  | 1 | Done |
+| A7. Chạy benchmark và thử ghi chú lớn  | 1 | Done |
+| A8. Cutover môi trường chính  | 1.5 | Done |
+| A9. Xử lý lab bị khóa, dựng lại từ template và chứng minh chạy lặp  | 2.5 | Done |
+| Tổng | 11.5 | |
 
 ## Thành viên 2 - 25110205 - Code, template, script và tài liệu
 
@@ -56,11 +55,17 @@
 
 ## Khai báo sử dụng AI
 - Có sử dụng LLM/AI: Có.
-- Claude triển khai, lên kế hoạch, góp ý và bổ sung phương án soạn kế hoạch tuần 3, bản vá code, template CloudFormation, các script triển khai, kiểm thử và đánh giá; soạn nháp `api-spec.md`, worklog, README minh chứng; soạn thêm 20 ghi chú và 20 truy vấn (kèm nhãn) cho bộ đánh giá.
-- Chúng em phân tích, triển khai, bác bỏ và nhận đề xuất ý tưởng của AI đã góp ý phù hợp với mục tiêu dự án hiện tại, đưa mã vào repo, chạy test trên máy, commit và tạo pull request, triển khai và kiểm thử trên AWS Learner Lab.
+- Claude lên kế hoạch, góp ý và bổ sung phương án soạn kế hoạch tuần 3, bản vá code, template CloudFormation, các script triển khai, kiểm thử và đánh giá; soạn nháp `api-spec.md`, worklog,  soạn thêm 20 ghi chú và 20 truy vấn cho bộ đánh giá.
+- Nhóm em phân tích, triển khai, bác bỏ và nhận đề xuất ý tưởng của AI đã góp ý phù hợp với mục tiêu dự án hiện tại, đưa mã vào repo, chạy test trên máy, commit và tạo pull request, triển khai và kiểm thử trên AWS Learner Lab.
 
 ## Minh chứng
 Xem [evidence/week3/README.md](../evidence/week3/README.md).
 
-## Định hướng tuần 4
-Kiểm thử tổng thể, hoàn thiện minh chứng còn thiếu, tối ưu chi phí, dọn dẹp tài nguyên, viết báo cáo và quay demo.
+## Định hướng tuần 4 (26/12 - 01/01)
+
+- Kiểm thử tổng thể: pytest, smoke test 30/30, website, benchmark và đánh giá tìm kiếm tiếng Việt.
+- Tối ưu chi phí: rà chi phí theo dịch vụ, thời gian lưu log, cấu hình Lambda, throttle API và báo cáo chi phí cuối đợt.
+- Dọn dẹp tài nguyên: xóa stack sau khi quay demo, kiểm tra không còn tài nguyên sót.
+- Tài liệu: cập nhật sơ đồ kiến trúc, `docs/architecture.md`, tên tài nguyên và tài khoản đang dùng.
+- Báo cáo: tổng hợp thiết kế, triển khai, bảo mật, giám sát, kết quả đo, chi phí, hạn chế, phân công và khai báo AI.
+- Demo: quay video tối đa 10 phút, có hiện Account ID, Region và thời gian.
