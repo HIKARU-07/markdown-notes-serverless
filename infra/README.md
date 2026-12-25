@@ -19,7 +19,7 @@ Từ tuần 3, nhóm em mô tả hạ tầng bằng CloudFormation để có th�
 | Loại | Tên |
 |---|---|
 | Stack | `markdown-notes-backend<s>`, `markdown-notes-frontend<s>` |
-| Bucket | `markdown-notes-serverless-25110197<s>`, `markdown-notes-web-25110197<s>`, `markdown-notes-artifacts-25110197` (dùng chung) |
+| Bucket | `markdown-notes-serverless-25110205<s>`, `markdown-notes-web-25110205<s>`, `markdown-notes-artifacts-25110205` (dùng chung) |
 | Bảng | `MarkdownNotes<s>` (GSI `UserIndex`), `MarkdownInvertedIndex<s>` (GSI `NoteIdIndex`) |
 | Lambda | `notes-api<s>`, `search-api<s>` (256 MB, 15 giây); `indexer<s>` (512 MB, 120 giây) |
 | API, dashboard | `markdown-notes-api<s>`, `MarkdownNotes<s>` |
@@ -41,7 +41,7 @@ Chúng em deploy theo thứ tự bucket web, backend, rồi chạy lại fronten
 ```bash
 export SUFFIX=-iac
 bash infra/deploy_frontend.sh      # tạo bucket web
-ALLOWED_ORIGIN=http://markdown-notes-web-25110197-iac.s3-website-us-east-1.amazonaws.com bash infra/deploy.sh
+ALLOWED_ORIGIN=http://markdown-notes-web-25110205-iac.s3-website-us-east-1.amazonaws.com bash infra/deploy.sh
 bash infra/deploy_frontend.sh      # sinh config.js
 ```
 

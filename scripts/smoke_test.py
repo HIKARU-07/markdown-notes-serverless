@@ -2,7 +2,7 @@
 """Kiểm thử đầu-cuối trên API thật. Chỉ dùng thư viện chuẩn (chạy được ngay trong CloudShell).
 
   python3 scripts/smoke_test.py https://<api-id>.execute-api.us-east-1.amazonaws.com \
-      --origin http://markdown-notes-web-25110197.s3-website-us-east-1.amazonaws.com
+      --origin http://markdown-notes-web-25110205.s3-website-us-east-1.amazonaws.com
 
 Mỗi lần chạy dùng userId và từ khóa ngẫu nhiên nên không đụng dữ liệu cũ, và tự xóa ghi chú khi xong.
 Thoát với mã 1 nếu có mục FAIL. Chụp màn hình kết quả (kèm Account ID/Region/giờ bằng hàm stamp) làm minh chứng.
