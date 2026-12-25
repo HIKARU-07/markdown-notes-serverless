@@ -7,7 +7,8 @@ Minh chứng tuần 3 của nhóm em về IaC, giám sát và bảo mật. Regio
 | Tài khoản | Minh chứng |
 |---|---|
 | `254459957559` (Learner Lab của 25110197) | w3-01, w3-04, w3-10 đến w3-24 |
-| `584024438082` (Learner Lab của 25110205) | w3-02, w3-05 đến w3-09, w3-25 |
+| `584024438082` (Learner Lab của 25110205) | w3-05 đến w3-09, w3-25 |
+| `415360129507` (Sandbox Cloud Foundations của 25110197) | w3-02 |
 
 Đêm 24/12 (khoảng 00:08 ngày 25/12 giờ Việt Nam), Learner Lab của 25110197 bị khóa và không mở lại được. Nhóm triển khai lại từ template trên Learner Lab của 25110205, bucket đổi hậu tố thành `25110205`.
 
