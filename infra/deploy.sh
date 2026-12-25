@@ -10,7 +10,7 @@ export AWS_DEFAULT_REGION=us-east-1
 SUFFIX="${SUFFIX:-}"
 STACK="markdown-notes-backend${SUFFIX}"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-ART_BUCKET="markdown-notes-artifacts-25110205"   # chứa gói code Lambda mà CloudFormation tải lên
+ART_BUCKET="markdown-notes-artifacts-25110197-cf"   # chứa gói code Lambda mà CloudFormation tải lên
 TAGS=(Project=MarkdownNotes Owner=25110197)
 
 # 1) Bucket chứa artifact (tạo một lần, chạy lại không sao)

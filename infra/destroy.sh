@@ -7,7 +7,7 @@ SUFFIX="${SUFFIX:-}"
 if [ -z "$SUFFIX" ] && [ "${CONFIRM_MAIN:-}" != "yes" ]; then
   echo "Đang nhắm vào môi trường CHÍNH. Chạy lại với CONFIRM_MAIN=yes nếu chắc chắn."; exit 1
 fi
-for B in "markdown-notes-serverless-25110205${SUFFIX}" "markdown-notes-web-25110205${SUFFIX}"; do
+for B in "markdown-notes-serverless-25110197-cf${SUFFIX}" "markdown-notes-web-25110197-cf${SUFFIX}"; do
   if aws s3api head-bucket --bucket "$B" 2>/dev/null; then aws s3 rm "s3://$B" --recursive --quiet; fi
 done
 for S in "markdown-notes-frontend${SUFFIX}" "markdown-notes-backend${SUFFIX}"; do

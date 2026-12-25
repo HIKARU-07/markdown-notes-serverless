@@ -11,7 +11,7 @@ Parameters:
     Description: Hậu tố tên tài nguyên. Rỗng = môi trường chính (tên giống tuần 1-2); ví dụ "-iac" = môi trường thử.
   AllowedOrigin:
     Type: String
-    Default: http://markdown-notes-web-25110205.s3-website-us-east-1.amazonaws.com
+    Default: http://markdown-notes-web-25110197-cf.s3-website-us-east-1.amazonaws.com
     Description: Origin của trang web được phép gọi API và PUT tệp lên S3 (CORS). Không dùng dấu *.
   DevOrigin:
     Type: String
@@ -95,7 +95,7 @@ Resources:
       Code: ../backend/lambda
       Environment:
         Variables:
-          BUCKET: !Sub markdown-notes-serverless-25110205${NameSuffix}
+          BUCKET: !Sub markdown-notes-serverless-25110197-cf${NameSuffix}
           NOTES_TABLE: !Ref NotesTable
           INDEX_TABLE: !Ref IndexTable
 
@@ -119,7 +119,7 @@ Resources:
       Code: ../backend/lambda
       Environment:
         Variables:
-          BUCKET: !Sub markdown-notes-serverless-25110205${NameSuffix}
+          BUCKET: !Sub markdown-notes-serverless-25110197-cf${NameSuffix}
           NOTES_TABLE: !Ref NotesTable
           INDEX_TABLE: !Ref IndexTable
 
@@ -143,7 +143,7 @@ Resources:
       Code: ../backend/lambda
       Environment:
         Variables:
-          BUCKET: !Sub markdown-notes-serverless-25110205${NameSuffix}
+          BUCKET: !Sub markdown-notes-serverless-25110197-cf${NameSuffix}
           NOTES_TABLE: !Ref NotesTable
           INDEX_TABLE: !Ref IndexTable
 
@@ -155,14 +155,14 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: s3.amazonaws.com
       SourceAccount: !Ref AWS::AccountId
-      SourceArn: !Sub arn:aws:s3:::markdown-notes-serverless-25110205${NameSuffix}
+      SourceArn: !Sub arn:aws:s3:::markdown-notes-serverless-25110197-cf${NameSuffix}
 
   # ---------------------------------------------------------------- S3 (dữ liệu: riêng tư)
   DataBucket:
     Type: AWS::S3::Bucket
     DependsOn: IndexerInvokeFromS3
     Properties:
-      BucketName: !Sub markdown-notes-serverless-25110205${NameSuffix}
+      BucketName: !Sub markdown-notes-serverless-25110197-cf${NameSuffix}
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
