@@ -27,7 +27,7 @@ Theo yêu cầu của đề bài, ứng dụng cần có các chức năng chín
 
 Nhóm em dùng IAM `LabRole` có sẵn của AWS Learner Lab, không tạo IAM role mới.
 
-**Trạng thái (23/12):** nhóm em đã triển khai trên môi trường song song `-iac` (tên tài nguyên có hậu tố `-iac`), smoke test 30/30 đạt. Môi trường chính (không hậu tố) còn cấu hình tuần 2 cho đến bước cutover.
+Trạng thái (25/12): nhóm em triển khai môi trường `-iac` ngày 23/12 và cutover môi trường chính ngày 24/12. Sau khi Learner Lab của 25110197 bị khóa, ngày 25/12 nhóm dựng lại từ template trên tài khoản `584024438082`, smoke test 30/30. Các tên bucket có hậu tố `25110197` ở tài liệu này là của tài khoản cũ.
  
 ## 3. Foundation Setup (Week 1)
  
