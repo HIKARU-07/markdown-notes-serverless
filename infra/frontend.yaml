@@ -13,7 +13,7 @@ Resources:
   WebBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub markdown-notes-web-25110205${NameSuffix}
+      BucketName: !Sub markdown-notes-web-25110197-cf${NameSuffix}
       PublicAccessBlockConfiguration:
         BlockPublicAcls: false
         BlockPublicPolicy: false
