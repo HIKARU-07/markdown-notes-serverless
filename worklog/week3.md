@@ -7,7 +7,7 @@
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 - Giai đoạn: Tuần 3 - tích hợp, bảo mật, giám sát CloudWatch và IaC
-- Cách chia việc: chỉ 25110197 vào được AWS Learner Lab. còn 25110105 lo phần code, template, script, tài liệu và kiểm thử trên máy; 25110197 triển khai, kiểm thử trên AWS và chụp minh chứng.
+- Cách chia việc: chỉ 25110197 vào được AWS Learner Lab. còn 25110205 lo phần code, template, script, tài liệu và kiểm thử trên máy; 25110197 triển khai, kiểm thử trên AWS và chụp minh chứng.
 
 ## Thành viên 1 - 25110197 (Trưởng nhóm) - Triển khai và kiểm thử trên AWS
 
@@ -41,6 +41,8 @@
 - Smoke test trên `-iac` đạt 30/30: CRUD, tìm kiếm tiếng Việt, phân quyền theo chủ ghi chú, tệp đính kèm, CORS và xóa.
 - 9 alarm ở trạng thái OK sau khi dựng. Khi gọi `indexer` với sự kiện sai cấu trúc, alarm `indexer-errors` chuyển sang ALARM.
 - Đánh giá tìm kiếm trên máy: cấu hình đang chạy đạt nDCG@5 = 0,814; thêm biến thể bỏ dấu đạt 0,927. Nhóm em giữ nguyên cấu hình cho tuần này và để cải tiến sau.
+- Cutover môi trường chính ngày 24/12, smoke test 30/30.
+- Chạy lặp trên tài khoản `584024438082`: deploy lại không thay đổi, xóa 2 stack, dựng lại trong 2 phút 5 giây, smoke test 30/30.
 
 ## Năm điểm khác so với tuần 2
 1. Mọi route theo `noteId` bắt buộc có `userId` và kiểm tra đúng chủ ghi chú.
