@@ -11,13 +11,19 @@
 
 ## Thành viên 1 - 25110197 (Trưởng nhóm) - Triển khai và kiểm thử trên AWS
 
-| Công việc | Giờ | Trạng thái |
-|---|---:|---|
-| A1. Kiểm tra điều kiện môi trường (CloudFormation, Block Public Access, LabRole) | __ | Done |
-| A2. Dựng môi trường thử `-iac` từ template | __ | Done |
-| A3. Chạy smoke test trên `-iac` (30/30 đạt) | __ | Done |
-| A4. Kiểm tra dashboard và 9 alarm, kích hoạt alarm `indexer-errors` | __ | Một phần |
-| Tổng | __ | |
+| Công việc | Ảnh | Giờ ước lượng |
+|---|---|---:|
+| Kiểm tra môi trường, LabRole | w3-01, 18 | 0,5–1 |
+| Dựng môi trường `-iac` | w3-04 | 1–1,5 |
+| Smoke test trên `-iac` | w3-11 | 0,5–1 |
+| Dashboard, alarm, Logs Insights | w3-10 đến 15 | 2–2,5 |
+| CORS, phân quyền, giới hạn | w3-16, 17, 19, 20 | 1,5–2 |
+| Kiểm tra website | w3-21 | 1 |
+| Benchmark, ghi chú lớn | w3-22, 23 | 1–1,5 |
+| Cutover môi trường chính | w3-24 | 1,5–2 |
+| Xử lý lab bị khóa, dựng lại và chứng minh chạy lặp | w3-02, 05 đến 09, 25 | 2,5–3 |
+| Tổng hợp, đẩy minh chứng | | 1–1,5 |
+| **Tổng** | | **12,5–17** |
 
 ## Thành viên 2 - 25110205 - Code, template, script và tài liệu
 
