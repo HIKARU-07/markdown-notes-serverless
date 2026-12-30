@@ -108,7 +108,7 @@ def evaluate(data, tok, scorer, k=5):
     n = len(data["notes"])
     rec, mrr, ndcg = [], [], []
     for item in data["queries"]:
-        hits = {t: index.get(t, {}) for t in set(tok(item["q"]))}
+        hits = {t: index.get(t, {}) for t in sorted(set(tok(item["q"])))}
         ranked = [nid for nid, _ in scorer(hits, n, doc_len)]
         rel = set(item["relevant"])
         top = ranked[:k]
