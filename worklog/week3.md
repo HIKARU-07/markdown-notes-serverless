@@ -22,7 +22,8 @@
 | A7. Chạy benchmark và thử ghi chú lớn  | 1 | Done |
 | A8. Cutover môi trường chính  | 1.5 | Done |
 | A9. Xử lý lab bị khóa, dựng lại từ template và chứng minh chạy lặp  | 2.5 | Done |
-| Tổng | 11.5 | |
+| A10. Đẩy minh chứng lên GitHub | 1 | Done |
+| Tổng | 12.5 | |
 
 ## Thành viên 2 - 25110205 - Code, template, script và tài liệu
 
@@ -40,7 +41,7 @@
 - Nhóm em chuyển cách triển khai từ script CLI sang CloudFormation. Môi trường thử `-iac` dựng được trên AWS thật ngày 23/12.
 - Smoke test trên `-iac` đạt 30/30: CRUD, tìm kiếm tiếng Việt, phân quyền theo chủ ghi chú, tệp đính kèm, CORS và xóa.
 - 9 alarm ở trạng thái OK sau khi dựng. Khi gọi `indexer` với sự kiện sai cấu trúc, alarm `indexer-errors` chuyển sang ALARM.
-- Đánh giá tìm kiếm trên máy: cấu hình đang chạy đạt nDCG@5 = 0,814; thêm biến thể bỏ dấu đạt 0,927. Nhóm em giữ nguyên cấu hình cho tuần này và để cải tiến sau.
+- Đánh giá tìm kiếm trên máy: cấu hình đang chạy đạt nDCG@5 = 0,808; thêm biến thể bỏ dấu đạt 0,927. Nhóm em giữ nguyên cấu hình cho tuần này và để cải tiến sau.
 - Cutover môi trường chính ngày 24/12, smoke test 30/30.
 - Chạy lặp trên tài khoản `584024438082`: deploy lại không thay đổi, xóa 2 stack, dựng lại trong 2 phút 5 giây, smoke test 30/30.
 
