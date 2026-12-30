@@ -54,3 +54,5 @@ Minh chứng tuần 3 của nhóm em về IaC, giám sát và bảo mật. Regio
 |---|---|---|
 | Kiểm thử nhanh (smoke test) | 30/30 | [w3-07](../image/w3-07.png), [w3-09-2](../image/w3-09-2.png) |
 | Cảnh báo CloudWatch | 9 cảnh báo ở trạng thái OK | [w3-11](../image/w3-11.png) |
+
+[w3-02](../image/w3-02.png) được nhóm em chụp git log trên Sandbox Cloud Foundations (415360129507) của 25110197, không phải môi trường triển khai.

@@ -7,7 +7,7 @@
 - GVHD: Huỳnh Xuân Phụng
 - Mã nguồn: https://github.com/HIKARU-07/markdown-notes-serverless
 - Giai đoạn: Tuần 3 - tích hợp, bảo mật, giám sát CloudWatch và IaC
-- Cách chia việc: chỉ 25110197 vào được AWS Learner Lab. còn 25110205 lo phần code, template, script, tài liệu và kiểm thử trên máy; 25110197 triển khai, kiểm thử trên AWS và chụp minh chứng.
+- Cách chia việc: 25110205 lo phần code, template, script, tài liệu và kiểm thử trên máy. 25110197 triển khai, kiểm thử trên AWS và chụp minh chứng. Ban đầu chỉ 25110197 vào được AWS Learner Lab, đêm 24/12 lab này bị khóa nên nhóm dựng lại trên lab của 25110205.
 
 ## Thành viên 1 - 25110197 (Trưởng nhóm) - Triển khai và kiểm thử trên AWS
 
@@ -59,6 +59,7 @@
 ## Khai báo sử dụng AI
 - Có sử dụng LLM/AI: Có.
 - Claude lên kế hoạch, góp ý và bổ sung phương án soạn kế hoạch tuần 3, bản vá code, template CloudFormation, các script triển khai, kiểm thử và đánh giá; soạn nháp `api-spec.md`, worklog,  soạn thêm 20 ghi chú và 20 truy vấn cho bộ đánh giá.
+- Chat GPT đọc và nhận xét ý tưởng, hướng triển khai tuần 3, đề xuất thêm ý tưởng và chỉ ra chỗ còn thiếu. Hỗ trợ code, hướng dẫn tìm và sửa lỗi, góp ý trong quá trình chỉnh sửa tài liệu.
 - Nhóm em phân tích, triển khai, bác bỏ và nhận đề xuất ý tưởng của AI đã góp ý phù hợp với mục tiêu dự án hiện tại, đưa mã vào repo, chạy test trên máy, commit và tạo pull request, triển khai và kiểm thử trên AWS Learner Lab.
 
 ## Minh chứng
