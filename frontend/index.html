@@ -4,75 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markdown Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
 <style>
-  :root { --ink:#1d2433; --muted:#5b6578; --line:#d5dae3; --bg:#fbfbf9; --accent:#1f5f8b; --warn:#a33a2a; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink:#e6e9ef; --muted:#9aa4b5; --line:#343c4d; --bg:#161a22; --accent:#6fb3e0; --warn:#e58a7a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
-  main { display:grid; grid-template-columns: minmax(240px, 320px) 1fr; gap:24px; max-width:1040px; margin:0 auto; padding:20px; }
-  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
-  h1 { font-size:1.3rem; margin:0 0 12px; }
-  h2 { font-size:1rem; margin:20px 0 8px; }
+  :root { color-scheme:light; --ink:#17233b; --muted:#55627a; --line:#d8dfea; --bg:#eef1f7; --paper:#fff; --accent:#2747c7; --on:#fff; --mark:#ffd84d; --warn:#b3362a; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme:dark; --ink:#e7ecf6; --muted:#9ba8c0; --line:#2c364b; --bg:#0f1420; --paper:#171e2d; --accent:#93a8ff; --on:#0f1420; --mark:#d9b23a; --warn:#f0917f; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif; }
+  main { display:grid; grid-template-columns:300px 1fr; min-height:100vh; }
+  aside { padding:24px 18px; display:flex; flex-direction:column; gap:10px; border-right:1px solid var(--line); }
+  section { padding:24px; min-width:0; display:flex; flex-direction:column; gap:12px; background:var(--paper); }
+  h1 { font-size:1.25rem; margin:0 0 6px; }
+  h1 span { background:linear-gradient(transparent 62%,var(--mark) 62%); }
+  h2 { font-size:.95rem; margin:14px 0 2px; }
+  label, summary { font-size:.85rem; color:var(--muted); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   input, textarea, button { font:inherit; color:inherit; }
-  input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; margin-bottom:8px; }
-  textarea { min-height:260px; resize:vertical; font-family: Consolas, monospace; font-size:.92rem; }
-  button { padding:7px 14px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:var(--bg); cursor:pointer; }
+  input, textarea { width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+  #title { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:4px 0 10px; font-size:1.7rem; font-weight:700; }
+  .panes { display:grid; gap:14px; }
+  textarea, #preview { min-height:52vh; }
+  textarea { resize:vertical; font:14px/1.7 ui-monospace,Consolas,monospace; }
+  button { padding:8px 16px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:var(--on); font-weight:500; cursor:pointer; transition:transform .12s ease-out; }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.55; cursor:wait; }
   button.plain { background:transparent; color:var(--accent); }
-  button.danger { background:transparent; border-color:var(--warn); color:var(--warn); }
+  button.danger { background:transparent; border-color:transparent; color:var(--warn); }
+  #del { margin-left:auto; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  ul { list-style:none; margin:0; padding:0; }
-  li button { width:100%; text-align:left; background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; padding:8px 4px; }
-  li button[aria-current="true"] { color:var(--accent); font-weight:600; }
-  .score { color:var(--muted); font-size:.85rem; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  #msg { color:var(--muted); min-height:1.5em; }
+  .search { flex-wrap:nowrap; }
+  ul { list-style:none; margin:0; padding:0; }
+  #list { max-height:52vh; overflow:auto; }
+  #list button { width:100%; text-align:left; background:transparent; color:var(--ink); border-color:transparent; font-weight:400; margin-bottom:2px; overflow-wrap:anywhere; }
+  #list button:hover { background:var(--paper); }
+  #list button[aria-current="true"] { background:var(--paper); border-color:var(--line); font-weight:700; }
+  .score { display:block; font-size:.78rem; color:var(--muted); }
+  .bar { display:block; height:4px; border-radius:2px; background:var(--mark); }
+  details { margin-top:auto; padding-top:14px; }
+  details input { margin:4px 0 8px; }
+  #msg { margin:0; min-height:1.6em; color:var(--muted); }
   #msg.error { color:var(--warn); }
   .empty { color:var(--muted); padding:8px 4px; }
-  #preview { border:1px solid var(--line); border-radius:6px; padding:8px 14px; min-height:260px; margin-bottom:8px; overflow:auto; }
+  #preview { border:1px dashed var(--line); border-radius:8px; padding:4px 16px; overflow:auto; max-height:70vh; overflow-wrap:anywhere; }
+  #preview:empty::before { content:"Bản xem trước hiện ở đây khi bạn gõ."; color:var(--muted); }
   #preview img { max-width:100%; }
   #preview ul { list-style:disc; padding-left:1.5em; margin:1em 0; }
-  #preview ol { padding-left:1.5em; }
-  #preview pre { background:rgba(127,127,127,.12); padding:8px; border-radius:6px; overflow:auto; }
+  #preview pre { background:var(--bg); padding:10px; border-radius:8px; overflow:auto; }
   #files li { display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); padding:4px 0; }
   #files .name { flex:1; word-break:break-all; }
-  #files button { width:auto; padding:3px 10px; border:1px solid var(--accent); border-radius:6px; }
+  #file { width:auto; max-width:100%; }
   [hidden] { display:none !important; }
+  @media (min-width:1100px) { .panes { grid-template-columns:1fr 1fr; } .panes > [hidden] { display:block !important; } #toggle { display:none; } }
+  @media (max-width:720px) { main { grid-template-columns:1fr; } aside { border-right:0; } section { padding:18px; } #list { max-height:34vh; } }
+  @media (prefers-reduced-motion:reduce) { button { transition:none; } }
+  ::highlight(find) { background-color:var(--mark); color:#17233b; }
 </style>
 </head>
 <body>
 <main>
   <aside>
-    <h1>Markdown Notes</h1>
-    <label for="api">Địa chỉ API</label>
-    <input id="api" placeholder="https://abc123.execute-api.us-east-1.amazonaws.com">
-    <label for="uid">Mã người dùng</label>
-    <input id="uid" value="user001">
-    <h2>Tìm trong ghi chú</h2>
-    <div class="row"><input id="q" placeholder="Ví dụ: lambda"><button id="search">Tìm</button></div>
+    <h1><span>Markdown Notes</span></h1>
+    <label for="q" class="sr">Tìm trong ghi chú</label>
+    <div class="row search"><input id="q" type="search" placeholder="Tìm trong ghi chú"><button id="search">Tìm</button></div>
+    <button id="new" class="plain">Ghi chú mới</button>
     <h2 id="listTitle">Ghi chú của bạn</h2>
     <ul id="list"></ul>
+    <details>
+      <summary>Cài đặt kết nối</summary>
+      <label for="uid">Mã người dùng</label>
+      <input id="uid" value="user001">
+      <label for="api">Địa chỉ API</label>
+      <input id="api" placeholder="https://abc123.execute-api.us-east-1.amazonaws.com">
+    </details>
   </aside>
   <section>
-    <label for="title">Tiêu đề</label>
-    <input id="title">
-    <label for="content">Nội dung Markdown</label>
-    <textarea id="content"></textarea>
-    <div id="preview" hidden></div>
+    <label for="title" class="sr">Tiêu đề</label>
+    <input id="title" placeholder="Tiêu đề ghi chú">
+    <label for="content" class="sr">Nội dung Markdown</label>
+    <div class="panes">
+      <textarea id="content" placeholder="Viết Markdown tại đây"></textarea>
+      <div id="preview" hidden></div>
+    </div>
     <div class="row">
       <button id="save">Lưu ghi chú</button>
       <button id="toggle" class="plain" aria-pressed="false">Xem trước</button>
-      <button id="new" class="plain">Ghi chú mới</button>
       <button id="del" class="danger">Xóa ghi chú</button>
     </div>
+    <p id="msg" role="status"></p>
     <h2>Tệp đính kèm</h2>
     <ul id="files"></ul>
     <div class="row">
       <input id="file" type="file" style="width:auto">
       <button id="up" class="plain">Tải lên</button>
     </div>
-    <p id="msg" role="status"></p>
   </section>
 </main>
 <script src="vendor/marked.umd.js"></script>
@@ -81,6 +105,23 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let current = null; // noteId đang mở, null = ghi chú mới
+let dirty = false;  // có thay đổi chưa lưu
+let terms = new Set(); // từ đang tìm, để tô sáng trong bản xem trước
+
+function setDirty(v) { dirty = v; $("save").textContent = v ? "Lưu thay đổi" : "Lưu ghi chú"; }
+const canLeave = () => !dirty || confirm("Ghi chú chưa lưu. Bỏ các thay đổi?");
+function markCurrent() { for (const b of document.querySelectorAll("#list button")) b.setAttribute("aria-current", String(b.dataset.id === current)); }
+function highlight() {
+  if (!window.Highlight || !CSS.highlights) return; // trình duyệt cũ: bỏ qua
+  const ranges = [], walk = document.createTreeWalker($("preview"), NodeFilter.SHOW_TEXT);
+  for (let node; (node = walk.nextNode()); ) {
+    for (const m of node.data.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+      if (!terms.has(m[0].normalize("NFC").toLowerCase())) continue;
+      const r = new Range(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); ranges.push(r);
+    }
+  }
+  CSS.highlights.set("find", new Highlight(...ranges));
+}
 
 $("api").value = (window.APP_CONFIG && window.APP_CONFIG.apiUrl) || localStorage.getItem("api") || "";
 $("uid").value = localStorage.getItem("uid") || $("uid").value;
@@ -110,19 +151,21 @@ function render(items, emptyText) {
   const ul = $("list");
   ul.replaceChildren();
   if (!items.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = emptyText; ul.append(li); return; }
+  const top = Math.max(...items.map((n) => n.score || 0));
   for (const n of items) {
     const li = document.createElement("li");
     const b = document.createElement("button");
-    b.textContent = n.title;
-    if (n.score !== undefined) { const s = document.createElement("span"); s.className = "score"; s.textContent = "  điểm " + n.score; b.append(s); }
+    b.textContent = n.title; b.dataset.id = n.noteId;
+    if (n.score !== undefined) { const s = document.createElement("span"); s.className = "score"; s.textContent = "điểm " + n.score; const bar = document.createElement("span"); bar.className = "bar"; bar.style.width = (top ? n.score / top * 100 : 0) + "%"; b.append(s, bar); }
     if (n.noteId === current) b.setAttribute("aria-current", "true");
-    b.onclick = () => run(() => openNote(n.noteId));
+    b.onclick = () => { if (n.noteId !== current && canLeave()) run(() => openNote(n.noteId)); };
     li.append(b); ul.append(li);
   }
 }
 
 async function refresh() {
   const r = await call("GET", "/notes?userId=" + enc(userId()));
+  terms = new Set(); highlight();
   $("listTitle").textContent = "Ghi chú của bạn";
   render(r.notes, "Chưa có ghi chú nào. Hãy viết ghi chú đầu tiên.");
 }
@@ -130,7 +173,7 @@ async function refresh() {
 async function openNote(id) {
   const n = await call("GET", "/notes/" + enc(id) + q());
   current = id; $("title").value = n.title; $("content").value = n.content;
-  say("Đang mở ghi chú " + id); renderPreview(); await Promise.all([refresh(), loadFiles()]);
+  say("Đang mở ghi chú " + id); setDirty(false); renderPreview(); markCurrent(); await loadFiles();
 }
 
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
@@ -139,6 +182,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
 function renderPreview() {
   // Markdown -> HTML rồi LÀM SẠCH bằng DOMPurify trước khi chèn (chống XSS từ nội dung ghi chú)
   $("preview").innerHTML = DOMPurify.sanitize(marked.parse($("content").value || ""));
+  highlight();
 }
 $("toggle").onclick = () => {
   const show = $("preview").hidden;
@@ -174,13 +218,19 @@ async function loadFiles() {
 async function run(fn) { try { await fn(); } catch (e) { say(e.message, true); } }
 
 $("save").onclick = () => run(async () => {
+  $("save").disabled = true; // chặn bấm hai lần tạo ghi chú trùng
+  try {
   const body = { title: $("title").value, content: $("content").value };
   if (current) await call("PUT", "/notes/" + enc(current) + q(), body);
   else current = (await call("POST", "/notes", { ...body, userId: userId() })).noteId;
+  setDirty($("title").value !== body.title || $("content").value !== body.content);
   say("Đã lưu. Chỉ mục tìm kiếm cập nhật sau vài giây."); await refresh();
+  } finally { $("save").disabled = false; }
 });
 $("new").onclick = () => run(async () => {
-  current = null; $("title").value = ""; $("content").value = ""; say("Ghi chú mới.");
+  if (!canLeave()) return;
+  setDirty(false);
+  current = null; $("title").value = ""; $("content").value = ""; say("Ghi chú mới."); renderPreview();
   if (!$("preview").hidden) $("toggle").click();
   await loadFiles();
 });
@@ -188,12 +238,13 @@ $("del").onclick = () => run(async () => {
   if (!current) throw new Error("Chưa mở ghi chú nào để xóa.");
   if (!confirm("Xóa ghi chú này cùng các tệp đính kèm?")) return;
   await call("DELETE", "/notes/" + enc(current) + q());
-  current = null; $("title").value = ""; $("content").value = ""; say("Đã xóa ghi chú."); await Promise.all([refresh(), loadFiles()]);
+  current = null; $("title").value = ""; $("content").value = ""; setDirty(false); say("Đã xóa ghi chú."); renderPreview(); await Promise.all([refresh(), loadFiles()]);
 });
 $("search").onclick = () => run(async () => {
   const text = $("q").value.trim();
   if (!text) return refresh();
   const r = await call("GET", "/search?q=" + enc(text) + "&userId=" + enc(userId()));
+  terms = new Set(text.normalize("NFC").toLowerCase().split(/\s+/)); highlight();
   $("listTitle").textContent = "Kết quả cho “" + text + "”";
   render(r.results, "Không có ghi chú nào khớp.");
 });
@@ -207,6 +258,16 @@ $("up").onclick = () => run(async () => {
   if (!put.ok) throw new Error("Tải lên S3 thất bại (" + put.status + ").");
   say("Đã đính kèm " + f.name); $("file").value = ""; await loadFiles();
 });
+let timer;
+$("content").oninput = () => { setDirty(true); clearTimeout(timer); timer = setTimeout(renderPreview, 150); }; // đỡ giật với ghi chú dài
+$("title").oninput = () => setDirty(true);
+window.onbeforeunload = (e) => { if (dirty) e.preventDefault(); };
+$("q").onkeydown = (e) => { if (e.key === "Enter") $("search").click(); };
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (!$("save").disabled) $("save").click(); }
+});
+if (!$("api").value) document.querySelector("details").open = true;
+else run(refresh); // mở trang là thấy ngay danh sách ghi chú
 </script>
 </body>
 </html>
