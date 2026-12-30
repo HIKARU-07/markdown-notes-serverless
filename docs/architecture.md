@@ -65,7 +65,26 @@ S3 dữ liệu (notes/*.md được lưu) --> Lambda indexer --> DynamoDB
 Trình duyệt --PUT/GET bằng presigned URL--> S3 dữ liệu (attachments/)
 3 Lambda, API Gateway, DynamoDB --> CloudWatch (log, metric, dashboard, alarm)
 ```
+### Kiến trúc cuối cùng (tuần 4)
 
+```mermaid
+flowchart LR
+  U[Trình duyệt] --> W[S3 website]
+  U --> G[API Gateway HTTP API]
+  G --> N[Lambda notes-api]
+  G --> S[Lambda search-api]
+  N --> D[(DynamoDB MarkdownNotes)]
+  N --> B[(S3 dữ liệu)]
+  N --> I[(DynamoDB InvertedIndex)]
+  S --> I
+  S --> D
+  B -- notes/*.md --> X[Lambda indexer]
+  X --> B
+  X --> D
+  X --> I
+  U -- presigned URL --> B
+  N & S & X & G --> C[CloudWatch]
+```
 ### Kiến trúc đã triển khai ở tuần 2
  
 ```text

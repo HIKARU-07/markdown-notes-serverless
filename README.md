@@ -43,7 +43,8 @@ markdown-notes-serverless/
 ├── evidence/
 │   ├── week1/
 │   ├── week2/
-│   └── week3/
+│   ├── week3/
+│   └── week4/
 ├── worklog/
 ├── infra/
 ├── backend/
@@ -91,6 +92,7 @@ markdown-notes-serverless/
 - [Week 1 Evidence](evidence/week1/README.md)
 - [Week 2 Worklog](worklog/week2.md) · [Evidence](evidence/week2/README.md)
 - [Week 3 Worklog](worklog/week3.md) · [Evidence](evidence/week3/README.md)
+- [Week 4 Worklog](worklog/week4.md) · [Evidence](evidence/week4/README.md)
 
 ## 9. Lộ trình phát triển thành đề tài lớn
 
