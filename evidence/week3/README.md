@@ -47,3 +47,10 @@ Minh chứng tuần 3 của nhóm em về IaC, giám sát và bảo mật. Regio
 - Nhóm triển khai môi trường `-iac` ngày 23/12; smoke test 30/30.
 - `indexer-errors-iac`: gọi với sự kiện sai cấu trúc lúc 16:35 UTC, kiểm tra thấy ALARM lúc 16:45 UTC.
 - w3-25 hiện `$0` do số liệu chi phí của Learner Lab cập nhật trễ.
+
+## Đính chính (bổ sung trong tuần 4)
+
+| Nội dung | Kết quả | Minh chứng |
+|---|---|---|
+| Kiểm thử nhanh (smoke test) | 30/30 | [w3-07](../image/w3-07.png), [w3-09-2](../image/w3-09-2.png) |
+| Cảnh báo CloudWatch | 9 cảnh báo ở trạng thái OK | [w3-11](../image/w3-11.png) |
