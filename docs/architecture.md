@@ -124,7 +124,7 @@ Nhóm em chỉ sử dụng `us-east-1` cho toàn bộ tài nguyên để tránh 
 
 ## 10. Frontend Hosting
 
-Nhóm em đặt giao diện trên S3 static website, bucket riêng `markdown-notes-web-25110197[-iac]` (`infra/frontend.yaml`), địa chỉ HTTP. `infra/deploy_frontend.sh` sinh `config.js` chứa địa chỉ API rồi đồng bộ thư mục `frontend/`. Có thể chạy trên máy bằng `python -m http.server 8080`.
+Nhóm em đặt giao diện trên S3 static website, bucket riêng `markdown-notes-web-25110205[-iac]` (`infra/frontend.yaml`), địa chỉ HTTP. `infra/deploy_frontend.sh` sinh `config.js` chứa địa chỉ API rồi đồng bộ thư mục `frontend/`. Có thể chạy trên máy bằng `python -m http.server 8080`.
 
 ## 11. Monitoring
 
