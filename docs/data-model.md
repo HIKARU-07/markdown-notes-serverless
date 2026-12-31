@@ -10,6 +10,8 @@
 Nhóm em không lưu toàn bộ nội dung file vào DynamoDB mà chỉ lưu đường dẫn (`s3Key`) đến file trên S3, để tránh lưu dữ liệu lớn trong bảng dùng để truy vấn.
  
 Các tài nguyên dưới đây đã được tạo trong tuần 1 tại region `us-east-1`, có tag `Project = MarkdownNotes`, `Owner = 25110197`. Tuần 2 đã triển khai code Lambda sử dụng các bảng này (minh chứng ở `evidence/week2/`).
+
+Lưu ý: hậu tố `25110197` là của tài khoản Learner Lab cũ (xem [architecture.md](architecture.md)). Tài nguyên hiện dùng ở tài khoản `584024438082` có hậu tố `25110205`.
  
 ## 2. Amazon S3
  
