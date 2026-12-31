@@ -56,4 +56,7 @@ Tiến độ của nhóm em qua các tuần:
 - Tuần 1: tạo S3 và 2 bảng bằng Console.
 - Tuần 2: 3 script AWS CLI trong `backend/deploy/` (đã được template thay thế).
 - Tuần 3 (23/12): `-iac` triển khai thành công, smoke test 30/30, 9 alarm ở OK, đã kích hoạt `indexer-errors-iac` sang ALARM.
-- Nhóm em còn phải làm: chứng minh chạy lặp, kiểm thử bảo mật, benchmark, cutover môi trường chính.
+- Tuần 3 (24–25/12): cutover môi trường chính, dựng lại từ template trên tài khoản `584024438082`, deploy lại không thay đổi, smoke test 30/30.
+- Tuần 4 (30/12): smoke test 30/30 (gồm CORS và phân quyền), benchmark 200 request không lỗi (p50 155 ms, p95 323 ms, p99 1.992 ms).
+- Còn lại: quay video demo và dọn dẹp tài nguyên (Learner Lab) trước khi nộp.
+
