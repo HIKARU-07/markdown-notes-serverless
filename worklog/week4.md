@@ -18,7 +18,7 @@
 | Kiểm thử trên máy và AWS | 2 | Done |
 | Benchmark, chi phí | 3 | Done |
 | tạo slide để quay demo, chỉnh sửa video | 3 | Done |
-| Dọn tài nguyên | Tài khoản learner lab của cả 2 thành viên đều đã bị khóa |  |
+| Dọn tài nguyên |  Không thực hiện được: cả 2 tài khoản Learner Lab của nhóm đã bị khóa trước khi dọn (phần Hạn chế) |  |
 | Tổng | 8 | |
 
 ## Kết quả tuần
@@ -30,7 +30,11 @@
 - Giám sát: 9 alarm OK, dashboard MarkdownNotes (ảnh w4-05, w4-06).
 - Benchmark /search: p50 155 ms, p95 323 ms, p99 1.992 ms (so với tuần 3: p50 160, p95 303, p99 1.900), throttle đã trả về 10/20 (ảnh w4-07).
 - Chi phí: cấu hình Lambda, log, tag tài nguyên (ảnh w4-08); ngân sách Learner Lab đã dùng $0,6/$50 (ảnh w4-09).
-- Dọn tài nguyên: *(điền sau)*.
+- Dọn tài nguyên: không thực hiện được. Sau khi chụp minh chứng tuần 4 (30/12, ảnh w4-01 đến w4-09), cả 2 tài khoản Learner Lab của nhóm em đều bị khóa, không còn đăng nhập được để xóa stack. Tài nguyên hiện vẫn còn trên tài khoản, nhóm không có cách nào xóa thủ công trong tình trạng này.
+
+## Hạn chế
+- Do mất quyền truy cập cả 2 tài khoản Learner Lab ngay sau khi lấy xong minh chứng tuần 4, nhóm không quay được demo trực tiếp trên web/AWS. Video demo tuần 4 được quay bằng local (chạy giao diện/thao tác trên máy), kèm các ảnh minh chứng đã chụp trước đó trên AWS thật để chứng minh các kết quả đã đạt.
+- Không xóa được tài nguyên cuối đợt, chi phí cuối cùng lấy theo ảnh w4-09 (0,6/50 USD), hiện tại chi phí cuối cùng của nhóm là 0,7/50 USD
 
 ## Khai báo sử dụng AI
 - Có sử dụng LLM/AI: Có (Claude và ChatGPT).
