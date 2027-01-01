@@ -17,8 +17,9 @@
 |---|---:|---|
 | Kiểm thử trên máy và AWS | 2 | Done |
 | Benchmark, chi phí | 3 | Done |
-| Dọn tài nguyên | -- |  |
-| Tổng |  | |
+| tạo slide để quay demo, chỉnh sửa video | 3 | Done |
+| Dọn tài nguyên | Tài khoản learner lab của cả 2 thành viên đều đã bị khóa |  |
+| Tổng | 8 | |
 
 ## Kết quả tuần
 - Sửa các nhận xét tuần 3: số giờ, nDCG@5, ảnh w3-02/w3-11, khai báo AI.
